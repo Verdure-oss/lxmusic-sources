@@ -99,6 +99,15 @@ main { padding-top: 28px; padding-bottom: 46px; }
 .filter:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
 .fcount { margin-left: 4px; font-variant-numeric: tabular-nums; }
 .filter-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.sortlabel { font-size: 12px; color: var(--muted); }
+.sortbtn {
+  padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
+}
+.sortbtn:hover { border-color: var(--accent); }
+.sortbtn.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.sortbtn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
 .group { margin-top: 30px; }
 .group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .group-head h2 { margin: 0; font-size: 22px; }
@@ -128,6 +137,12 @@ main { padding-top: 28px; padding-bottom: 46px; }
 .hbadge.fail { background: var(--warn-soft); color: var(--warn); }
 .hbadge.dead { background: var(--danger-soft); color: var(--danger); }
 .hbadge.untested, .hbadge.unchecked { background: var(--chip); color: var(--muted); }
+.hscore {
+  display: inline-flex; align-items: baseline; gap: 3px; padding: 1px 8px; border-radius: 999px;
+  background: var(--code); color: var(--text); font-size: 12px; font-weight: 600; line-height: 1.7; white-space: nowrap;
+}
+.hscore b { font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.scoreparts { margin: -2px 0 6px; font-size: 11.5px; color: var(--muted); }
 .hdate { font-size: 12px; color: var(--muted); }
 .pstats { display: flex; flex-wrap: wrap; gap: 5px; }
 .pstat {
@@ -204,10 +219,19 @@ footer p { margin: 5px 0; }
     <div class="filters" id="filters" role="group" aria-label="按平台筛选音源">
       {{FILTERS}}
     </div>
-    <p class="filter-note">只测试各平台 128k 标准音质的 musicUrl 能否取到真实音频。通过数不是音质排名；单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
+    <p class="filter-note">只测试各平台 128k 标准音质的 musicUrl 能否取到真实音频。实测分 = 平台覆盖 85 分（每通过一个平台 17 分）+ 速度 15 分（通过平台平均耗时 ≤1 秒满分、≥10 秒 0 分，中间线性）；只反映可用性与响应速度，不是音质排名。单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
+    <div class="sortbar" id="sortbar" role="group" aria-label="音源排序">
+      <span class="sortlabel">排序</span>
+      <button class="sortbtn is-active" type="button" data-sort="default" aria-pressed="true">默认（优质 / 一般）</button>
+      <button class="sortbtn" type="button" data-sort="score" aria-pressed="false">按实测分从高到低</button>
+    </div>
   </section>
   <p class="empty" id="empty" hidden>没有符合搜索和筛选条件的音源。</p>
   {{GROUPS}}
+  <section class="group" id="score-group" hidden>
+    <div class="group-head"><h2>实测分榜</h2><span class="count">0</span></div>
+    <div class="cards" id="score-cards"></div>
+  </section>
   <footer>
     <p>数据来源：<a href="{{SOURCE_REPO_URL}}" target="_blank" rel="noopener">{{SOURCE_REPO}}</a>。GitHub Actions 会自动拉取上游最新 Release 并更新本页文件。</p>
     <p>音源脚本为第三方作品，版权归原作者所有；本页只做自动转存与固定链接。若某源失效，请以索引页的最新文件为准。</p>
@@ -223,6 +247,42 @@ footer p { margin: 5px 0; }
   var total = cards.length;
   var activeFilter = "all";
   var filterButtons = Array.prototype.slice.call(document.querySelectorAll("#filters .filter"));
+  var scoreGroup = document.getElementById("score-group");
+  var scoreCards = document.getElementById("score-cards");
+  var sortButtons = Array.prototype.slice.call(document.querySelectorAll("#sortbar .sortbtn"));
+  var originalParents = new Map();
+  var sortMode = "default";
+  cards.forEach(function (card, index) {
+    card.setAttribute("data-orig-index", String(index));
+    originalParents.set(card, card.parentNode);
+  });
+  function scoreValue(card) {
+    var raw = card.getAttribute("data-score");
+    return raw === null || raw === "" ? -1 : Number(raw);
+  }
+  function latencyValue(card) {
+    var raw = card.getAttribute("data-avg-latency");
+    return raw === null || raw === "" ? Number.POSITIVE_INFINITY : Number(raw);
+  }
+  function applySort() {
+    if (!scoreGroup || !scoreCards) return;
+    var ordered = cards.slice().sort(function (a, b) {
+      if (sortMode === "score") {
+        var byScore = scoreValue(b) - scoreValue(a);
+        if (byScore !== 0) return byScore;
+        var byLatency = latencyValue(a) - latencyValue(b);
+        if (byLatency !== 0 && !isNaN(byLatency)) return byLatency;
+      }
+      return Number(a.getAttribute("data-orig-index")) - Number(b.getAttribute("data-orig-index"));
+    });
+    ordered.forEach(function (card) {
+      if (sortMode === "score") {
+        scoreCards.appendChild(card);
+      } else {
+        originalParents.get(card).appendChild(card);
+      }
+    });
+  }
   function applyFilter() {
     var q = (input.value || "").trim().toLowerCase();
     var visible = 0;
@@ -241,7 +301,11 @@ footer p { margin: 5px 0; }
     });
     groups.forEach(function (group) {
       var visibleInGroup = group.querySelectorAll(".card:not([hidden])").length;
-      group.hidden = visibleInGroup === 0;
+      if (sortMode === "score") {
+        group.hidden = group !== scoreGroup || visibleInGroup === 0;
+      } else {
+        group.hidden = group === scoreGroup || visibleInGroup === 0;
+      }
       var count = group.querySelector(".group-head .count");
       if (count) count.textContent = visibleInGroup;
     });
@@ -261,6 +325,20 @@ footer p { margin: 5px 0; }
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", active ? "true" : "false");
       });
+      applyFilter();
+    });
+  }
+  if (sortButtons.length && scoreGroup && scoreCards) {
+    document.getElementById("sortbar").addEventListener("click", function (event) {
+      var btn = event.target.closest ? event.target.closest(".sortbtn") : null;
+      if (!btn) return;
+      sortMode = btn.getAttribute("data-sort") || "default";
+      sortButtons.forEach(function (item) {
+        var active = item === btn;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      applySort();
       applyFilter();
     });
   }

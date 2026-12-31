@@ -35,6 +35,11 @@ STATE_PATH = ROOT / "sync-state.json"
 HEALTH_STATE_PATH = ROOT / "health-state.json"
 HEALTH_JOBS_PATH = ROOT / "health-jobs.json"
 
+SCORE_PER_PLATFORM = 17
+SCORE_SPEED_MAX = 15.0
+SCORE_SPEED_FULL_MS = 1000
+SCORE_SPEED_ZERO_MS = 10000
+
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_JS_BYTES = 32 * 1024 * 1024
 MAX_TOTAL_JS_BYTES = 96 * 1024 * 1024
@@ -355,12 +360,51 @@ def unchecked_health() -> dict:
         "testedAt": None,
         "testDate": None,
         "initError": None,
+        "score": None,
+        "scoreParts": None,
         "platforms": {pid: {"status": "unchecked"} for pid, _, _ in PLATFORMS},
     }
 
 
 def _number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def compute_health_score(passed: int, failed: int, platforms: dict):
+    """Return the transparent 0-100 health score and its two components.
+
+    Coverage is 17 points per passing platform (85 total), so one extra
+    passing platform always outweighs the entire 15-point speed bonus.
+    """
+    if passed == 0:
+        if failed == 0:
+            return None, None
+        return 0, {"coverage": 0, "speed": 0.0, "averageLatencyMs": None}
+
+    coverage = passed * SCORE_PER_PLATFORM
+    latencies = [
+        p["latencyMs"]
+        for p in platforms.values()
+        if p.get("status") == "pass"
+        and _number(p.get("latencyMs"))
+        and p["latencyMs"] >= 0
+    ]
+    average = int(round(sum(latencies) / len(latencies))) if latencies else None
+    if average is None:
+        speed = 0.0
+    elif average <= SCORE_SPEED_FULL_MS:
+        speed = SCORE_SPEED_MAX
+    elif average >= SCORE_SPEED_ZERO_MS:
+        speed = 0.0
+    else:
+        ratio = (SCORE_SPEED_ZERO_MS - average) / (SCORE_SPEED_ZERO_MS - SCORE_SPEED_FULL_MS)
+        speed = round(SCORE_SPEED_MAX * ratio, 1)
+    total = min(100, int(coverage + speed + 0.5))
+    return total, {
+        "coverage": coverage,
+        "speed": speed,
+        "averageLatencyMs": average,
+    }
 
 
 def health_for_source(source: dict, state) -> dict:
@@ -413,6 +457,7 @@ def health_for_source(source: dict, state) -> dict:
     if not test_date and isinstance(state.get("testDate"), str):
         test_date = state["testDate"]
     init_error = raw.get("initError") if isinstance(raw.get("initError"), str) else None
+    score, score_parts = compute_health_score(passed, failed, platforms)
     return {
         "current": True,
         "status": "pass" if passed else ("fail" if failed else "untested"),
@@ -424,6 +469,8 @@ def health_for_source(source: dict, state) -> dict:
         "testedAt": tested_at,
         "testDate": test_date,
         "initError": init_error,
+        "score": score,
+        "scoreParts": score_parts,
         "platforms": platforms,
     }
 
@@ -513,6 +560,30 @@ def render_health_block(s: dict) -> str:
                 f'<b>{esc(short)}</b> – 未测</span>'
             )
 
+    score_badge = ""
+    score_parts_html = ""
+    if h.get("score") is not None and h.get("scoreParts"):
+        parts = h["scoreParts"]
+        average_text = _latency_text(parts.get("averageLatencyMs"))
+        detail = (
+            f"实测分 {h['score']}/100 = 平台覆盖 {parts['coverage']}/85"
+            "（每通过 1 个平台 17 分）"
+            f" + 速度 {parts['speed']:g}/15"
+        )
+        if average_text:
+            detail += f"（通过平台平均响应 {average_text}；≤1秒满分，≥10秒0分）"
+        detail += "。只测 128k 标准音质，不是音质排名。"
+        breakdown = [f"覆盖 {parts['coverage']}/85", f"速度 {parts['speed']:g}/15"]
+        if average_text:
+            breakdown.append(f"均 {average_text}")
+        score_badge = (
+            f'<span class="hscore" title="{esc(detail)}">实测分 <b>{h["score"]}</b></span>'
+        )
+        score_parts_html = (
+            f'<div class="scoreparts" title="{esc(detail)}">'
+            f'{esc(" · ".join(breakdown))}</div>'
+        )
+
     if h["current"]:
         if h["passedPlatforms"] > 0:
             badge_class, badge_text = "pass", f'实测 {h["passedPlatforms"]}/5'
@@ -525,7 +596,7 @@ def render_health_block(s: dict) -> str:
         date_text = h.get("testDate") or fmt_beijing(h.get("testedAt"))
         date_title = f'检测时间：{fmt_beijing(h.get("testedAt"))} 北京时间'
         head = (
-            f'<div class="health-head"><span class="hbadge {badge_class}">{esc(badge_text)}</span>'
+            f'<div class="health-head">{score_badge}<span class="hbadge {badge_class}">{esc(badge_text)}</span>'
             f'<span class="hdate" title="{esc(date_title)}">{esc(date_text)}</span></div>'
         )
     else:
@@ -545,7 +616,7 @@ def render_health_block(s: dict) -> str:
                 + "</ul></details>"
             )
     return (
-        f'<div class="health">{head}'
+        f'<div class="health">{head}{score_parts_html}'
         f'<div class="pstats" aria-label="五平台实测结果">{"".join(stats)}</div>'
         f"{details_html}</div>"
     )
@@ -561,7 +632,10 @@ def render_card(s: dict) -> str:
         pid for pid, _, _ in PLATFORMS if health["platforms"][pid]["status"] == "pass"
     )
     available = "1" if health["current"] and health["passedPlatforms"] > 0 else "0"
-    return f'''<article class="card" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}">
+    score = "" if health.get("score") is None else str(health["score"])
+    average_latency = (health.get("scoreParts") or {}).get("averageLatencyMs")
+    latency_attr = "" if average_latency is None else str(average_latency)
+    return f'''<article class="card" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}" data-score="{score}" data-avg-latency="{latency_attr}">
       <div class="card-head"><h3>{esc(s["name"])}</h3>{version}</div>
       <p class="desc" title="{esc(s["description"])}">{desc}</p>
       {render_health_block(s)}
@@ -679,6 +753,12 @@ def write_site(release: dict, sources: list, notes: str, health_state=None) -> d
             "testDate": health_state.get("testDate") if isinstance(health_state, dict) else None,
             "quality": health_state.get("quality") if isinstance(health_state, dict) else "128k",
             "fixture": health_state.get("fixture") if isinstance(health_state, dict) else None,
+            "scoreRule": {
+                "coveragePerPlatform": SCORE_PER_PLATFORM,
+                "speedMax": SCORE_SPEED_MAX,
+                "speedFullMs": SCORE_SPEED_FULL_MS,
+                "speedZeroMs": SCORE_SPEED_ZERO_MS,
+            },
             "summary": health_summary,
         },
         "sources": manifest_sources,
@@ -745,8 +825,8 @@ def write_step_summary(manifest: dict) -> None:
         f"- 索引页：{manifest['siteUrl']}",
         f"- {health_line}",
         "",
-        "| 分类 | 名称 | 版本 | 固定链接 | QQ | 网易 | 酷狗 | 酷我 | 咪咕 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 分类 | 名称 | 版本 | 实测分 | 固定链接 | QQ | 网易 | 酷狗 | 酷我 | 咪咕 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for s in manifest["sources"]:
         name = s["name"].replace("|", "\\|")
@@ -763,8 +843,10 @@ def write_step_summary(manifest: dict) -> None:
                 cells.append("疑似失效" if p.get("consecutiveFailures", 1) >= 2 else "✕")
             else:
                 cells.append("—")
+        score_text = "—" if h.get("score") is None else str(h["score"])
         lines.append(
-            f"| {s['category']} | {name} | {version} | {s['url']} | " + " | ".join(cells) + " |"
+            f"| {s['category']} | {name} | {version} | {score_text} | {s['url']} | "
+            + " | ".join(cells) + " |"
         )
     with open(path, "a", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")

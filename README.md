@@ -1,6 +1,6 @@
 # 洛雪 / 澜音 音源固定链接
 
-把 [guoyue2010/lxmusic-](https://github.com/guoyue2010/lxmusic-) 最新 Release 里的 `.js` 音源自动同步成固定链接，并每天实测五个平台的 128k 音乐链接是否可用。
+把 [guoyue2010/lxmusic-](https://github.com/guoyue2010/lxmusic-) 最新 Release 里的 `.js` 音源自动同步成固定链接，每天实测五个平台的 128k 音乐链接是否可用，并给出可排序的实测分。
 
 **索引页：<https://verdure-oss.github.io/lxmusic-sources/>**
 
@@ -30,7 +30,9 @@
 - `平台 – 未测`：源脚本没有声明该平台，或声明了但不支持 `musicUrl`/128k。
 - `平台 ✕ 本次失败`：本次没通过，可展开「查看失败原因」；原因文本由源脚本返回，已截断并清理部分 URL 参数。
 - `平台 ! 疑似失效`：该平台在按北京时间的两个不同检测日期里连续失败；某平台通过即清零。同一天重复运行不会重复累计。
-- 通过平台数不是音质排名、推荐指数或综合评分；本页不会因单次失败自动删除音源。
+- `实测分 N`：0–100 的可用性分。平台覆盖 85 分（每通过一个平台 17 分）+ 速度 15 分（通过平台的平均耗时 ≤1 秒满分、≥10 秒 0 分，中间线性）。一个平台的分差 17 分大于速度满分 15 分，所以覆盖永远优先；通过了平台但测不到耗时，速度记 0。未检测不显示分数，测过但零通过显示 0 分。
+- 这个分数只反映 128k `musicUrl` 的可用性和响应速度，**不是音质排名**；本页不会因单次失败自动删除音源。
+- 卡片上的「按实测分从高到低」按总分降序排列，同分按平均耗时升序、再按原分组顺序；它不改变上游的 `优质 / 一般` 分类，筛选可以和搜索叠加。
 
 每种源脚本的 SHA-256 变化后，旧实测结果不会继续使用，页面回到「未检测」，由当次工作流重新测试并覆盖。
 
@@ -68,7 +70,7 @@ node scripts/health_test.mjs --jobs health-jobs.json --state health-state.json -
 - `scripts/sync.py`：拉取上游 Release、分配稳定 id、生成页面/清单/待测任务。
 - `scripts/health_test.mjs`：按 LX `musicUrl` 协议在沙箱内测试五平台并累计失败天数。
 - `scripts/health_fixtures.json`：五平台测试歌曲的 `musicInfo`。
-- `scripts/page_template.html`：索引页模板（搜索、实测徽标、平台筛选）。
+- `scripts/page_template.html`：索引页模板（搜索、实测分、实测徽标、平台筛选与排序）。
 - `sync-state.json`：最近一次成功同步的上游版本指纹。
 - `health-state.json`：由 Actions 维护的实测状态，按源脚本 SHA-256 绑定。
 
