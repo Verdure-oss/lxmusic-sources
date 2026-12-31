@@ -90,10 +90,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- sync-state.json health-state.json; then
+          git add sync-state.json health-state.json
+          if ! git diff --cached --quiet; then
             TAG=$(python -c 'import json; print(json.load(open("sync-state.json", encoding="utf-8"))["tag"])')
             TESTED=$(python -c 'import json; print(json.load(open("health-state.json", encoding="utf-8")).get("testedAt") or "untested")')
-            git add sync-state.json health-state.json
             git commit -m "chore: sync ${TAG} · health ${TESTED}"
             git push
           else
