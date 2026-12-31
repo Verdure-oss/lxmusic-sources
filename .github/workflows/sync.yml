@@ -10,19 +10,61 @@ on:
       - "scripts/**"
       - ".github/workflows/sync.yml"
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
+  health:
+    name: Test source health
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Sync latest sources and prepare health jobs
+        run: python scripts/sync.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Test five platforms at 128k
+        run: node scripts/health_test.mjs --jobs health-jobs.json --state health-state.json
+        env:
+          HEALTH_CONCURRENCY: "6"
+
+      - name: Upload health state
+        uses: actions/upload-artifact@v7
+        with:
+          name: health-state
+          path: health-state.json
+          retention-days: 7
+          if-no-files-found: error
+
   build:
     name: Sync and build
+    needs: health
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,23 +74,30 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Download health state
+        uses: actions/download-artifact@v8
+        with:
+          name: health-state
+          path: .
+
       - name: Sync latest sources and build site
         run: python scripts/sync.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Record last sync in repo
+      - name: Record sync and health state in repo
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- sync-state.json; then
+          if ! git diff --quiet -- sync-state.json health-state.json; then
             TAG=$(python -c 'import json; print(json.load(open("sync-state.json", encoding="utf-8"))["tag"])')
-            git add sync-state.json
-            git commit -m "chore: sync ${TAG}"
+            TESTED=$(python -c 'import json; print(json.load(open("health-state.json", encoding="utf-8")).get("testedAt") or "untested")')
+            git add sync-state.json health-state.json
+            git commit -m "chore: sync ${TAG} · health ${TESTED}"
             git push
           else
-            echo "sync-state.json unchanged; nothing to commit"
+            echo "sync-state.json and health-state.json unchanged; nothing to commit"
           fi
 
       - name: Configure Pages
@@ -63,6 +112,9 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

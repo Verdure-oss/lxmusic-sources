@@ -32,6 +32,8 @@ SITE_URL = os.environ.get("SITE_URL", "https://verdure-oss.github.io/lxmusic-sou
 TEMPLATE_PATH = ROOT / "scripts" / "page_template.html"
 SITE_DIR = ROOT / "site"
 STATE_PATH = ROOT / "sync-state.json"
+HEALTH_STATE_PATH = ROOT / "health-state.json"
+HEALTH_JOBS_PATH = ROOT / "health-jobs.json"
 
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_JS_BYTES = 32 * 1024 * 1024
@@ -39,6 +41,13 @@ MAX_TOTAL_JS_BYTES = 96 * 1024 * 1024
 
 CATEGORIES = ("优质", "一般", "其他")
 CATEGORY_RANK = {name: i for i, name in enumerate(CATEGORIES)}
+PLATFORMS = (
+    ("tx", "QQ音乐", "QQ"),
+    ("wy", "网易云音乐", "网易"),
+    ("kg", "酷狗音乐", "酷狗"),
+    ("kw", "酷我音乐", "酷我"),
+    ("mg", "咪咕音乐", "咪咕"),
+)
 
 
 class SyncError(RuntimeError):
@@ -46,7 +55,13 @@ class SyncError(RuntimeError):
 
 
 def log(message: str) -> None:
-    print(message, flush=True)
+    try:
+        print(message, flush=True)
+    except UnicodeEncodeError:
+        # Some Windows consoles use CP936, which cannot encode every upstream
+        # source name. Keep the sync successful and escape only the log line.
+        encoding = sys.stdout.encoding or "ascii"
+        print(message.encode(encoding, "backslashreplace").decode(encoding), flush=True)
 
 
 # --------------------------------------------------------------------------
@@ -310,14 +325,246 @@ def fmt_beijing(iso: str | None) -> str:
         return iso[:16].replace("T", " ")
 
 
+def load_health_state():
+    if not HEALTH_STATE_PATH.exists():
+        return None
+    try:
+        state = json.loads(HEALTH_STATE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        log(f"[sync] warning: ignoring unreadable health state: {exc}")
+        return None
+    if not (
+        isinstance(state, dict)
+        and state.get("version") == 1
+        and isinstance(state.get("sources"), dict)
+    ):
+        log("[sync] warning: ignoring unsupported health state")
+        return None
+    return state
+
+
+def unchecked_health() -> dict:
+    return {
+        "current": False,
+        "status": "unchecked",
+        "passedPlatforms": 0,
+        "failedPlatforms": 0,
+        "untestedPlatforms": len(PLATFORMS),
+        "consecutiveFailures": 0,
+        "suspectedDead": False,
+        "testedAt": None,
+        "testDate": None,
+        "initError": None,
+        "platforms": {pid: {"status": "unchecked"} for pid, _, _ in PLATFORMS},
+    }
+
+
+def _number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def health_for_source(source: dict, state) -> dict:
+    """Only trust a health record whose bytes still match the current script."""
+    if not isinstance(state, dict) or not isinstance(state.get("sources"), dict):
+        return unchecked_health()
+    raw = state["sources"].get(source["id"])
+    if not isinstance(raw, dict) or raw.get("sha256") != source["sha256"]:
+        return unchecked_health()
+
+    raw_platforms = raw.get("platforms") if isinstance(raw.get("platforms"), dict) else {}
+    platforms = {}
+    passed = failed = untested = 0
+    for pid, _, _ in PLATFORMS:
+        p = raw_platforms.get(pid)
+        status = p.get("status") if isinstance(p, dict) else "untested"
+        if status == "pass":
+            latency = p.get("latencyMs")
+            platforms[pid] = {
+                "status": "pass",
+                "latencyMs": int(latency) if _number(latency) and latency >= 0 else None,
+            }
+            passed += 1
+        elif status == "fail":
+            latency = p.get("latencyMs")
+            streak = p.get("consecutiveFailures")
+            item = {
+                "status": "fail",
+                "latencyMs": int(latency) if _number(latency) and latency >= 0 else None,
+                "consecutiveFailures": int(streak) if _number(streak) and streak >= 1 else 1,
+                "error": str(p.get("error") or "未提供错误信息")[:200],
+            }
+            platforms[pid] = item
+            failed += 1
+        elif status == "untested":
+            platforms[pid] = {"status": "untested"}
+            untested += 1
+        else:
+            # Unknown states from a corrupt artifact are safer as "not tested".
+            platforms[pid] = {"status": "untested"}
+            untested += 1
+
+    streak = 0
+    if passed == 0 and failed > 0:
+        raw_streak = raw.get("consecutiveFailures")
+        streak = int(raw_streak) if _number(raw_streak) and raw_streak >= 1 else 1
+
+    tested_at = raw.get("checkedAt") if isinstance(raw.get("checkedAt"), str) else None
+    test_date = raw.get("testDate") if isinstance(raw.get("testDate"), str) else None
+    if not test_date and isinstance(state.get("testDate"), str):
+        test_date = state["testDate"]
+    init_error = raw.get("initError") if isinstance(raw.get("initError"), str) else None
+    return {
+        "current": True,
+        "status": "pass" if passed else ("fail" if failed else "untested"),
+        "passedPlatforms": passed,
+        "failedPlatforms": failed,
+        "untestedPlatforms": untested,
+        "consecutiveFailures": streak,
+        "suspectedDead": passed == 0 and streak >= 2,
+        "testedAt": tested_at,
+        "testDate": test_date,
+        "initError": init_error,
+        "platforms": platforms,
+    }
+
+
+def build_health_summary(sources: list) -> dict:
+    views = [s["_health"] for s in sources]
+    return {
+        "withAnyPass": sum(1 for h in views if h["passedPlatforms"] > 0),
+        "suspectedDead": sum(1 for h in views if h["suspectedDead"]),
+        "unchecked": sum(1 for h in views if not h["current"]),
+        "byPlatform": {
+            pid: sum(1 for h in views if h["platforms"][pid]["status"] == "pass")
+            for pid, _, _ in PLATFORMS
+        },
+    }
+
+
+def render_filters(total: int, summary: dict) -> str:
+    parts = [
+        '<button class="filter is-active" type="button" data-filter="all" aria-pressed="true">'
+        f'全部 <span class="fcount">{total}</span></button>'
+    ]
+    for pid, full, _ in PLATFORMS:
+        count = summary["byPlatform"][pid]
+        parts.append(
+            f'<button class="filter" type="button" data-filter="{pid}" aria-pressed="false" '
+            f'title="只看{esc(full)} 128k 实测通过的音源">{esc(full)} '
+            f'<span class="fcount">{count}</span></button>'
+        )
+    parts.append(
+        '<button class="filter" type="button" data-filter="usable" aria-pressed="false" '
+        'title="只看至少有一个平台实测通过的音源">仅看实测可用 '
+        f'<span class="fcount">{summary["withAnyPass"]}</span></button>'
+    )
+    return "\n      ".join(parts)
+
+
+def _latency_text(latency_ms) -> str:
+    if not _number(latency_ms) or latency_ms < 0:
+        return ""
+    if latency_ms >= 1000:
+        return f"{latency_ms / 1000:.1f}s"
+    return f"{int(latency_ms)}ms"
+
+
+def render_health_block(s: dict) -> str:
+    h = s["_health"]
+    stats = []
+    details = []
+    for pid, full, short in PLATFORMS:
+        p = h["platforms"].get(pid) or {"status": "unchecked"}
+        status = p.get("status")
+        if status == "pass":
+            latency_text = _latency_text(p.get("latencyMs"))
+            suffix = f" ✓ {esc(latency_text)}" if latency_text else " ✓"
+            title = (
+                f"{full}：通过；检测耗时 {latency_text or '未知'}（从请求链接到读到音频字节）"
+            )
+            stats.append(
+                f'<span class="pstat pass" title="{esc(title)}">'
+                f'<b>{esc(short)}</b>{suffix}</span>'
+            )
+        elif status == "fail":
+            streak = p.get("consecutiveFailures", 1)
+            dead = streak >= 2
+            state_text = "疑似失效" if dead else "本次失败"
+            reason = p.get("error") or "未提供错误信息"
+            latency_text = _latency_text(p.get("latencyMs"))
+            title = f"{full}：{state_text}"
+            if dead:
+                title += f"（连续 {streak} 次未通过）"
+            title += f"；{reason}"
+            stats.append(
+                f'<span class="pstat {"dead" if dead else "fail"}" title="{esc(title)}">'
+                f'<b>{esc(short)}</b> {"!" if dead else "✕"} {esc(state_text)}</span>'
+            )
+            if not h["initError"]:
+                latency_part = f"；耗时 {latency_text}" if latency_text else ""
+                details.append(
+                    f"<li><b>{esc(full)}</b>：{esc(state_text)}{esc(latency_part)}。"
+                    f"{esc(reason)}</li>"
+                )
+        else:
+            status_label = "尚未进行云端实测" if not h["current"] else f"{full}：未测"
+            stats.append(
+                f'<span class="pstat unchecked" title="{esc(status_label)}">'
+                f'<b>{esc(short)}</b> – 未测</span>'
+            )
+
+    if h["current"]:
+        if h["passedPlatforms"] > 0:
+            badge_class, badge_text = "pass", f'实测 {h["passedPlatforms"]}/5'
+        elif h["suspectedDead"]:
+            badge_class, badge_text = "dead", "疑似失效"
+        elif h["failedPlatforms"] > 0:
+            badge_class, badge_text = "fail", "本次未通过"
+        else:
+            badge_class, badge_text = "untested", "未测"
+        date_text = h.get("testDate") or fmt_beijing(h.get("testedAt"))
+        date_title = f'检测时间：{fmt_beijing(h.get("testedAt"))} 北京时间'
+        head = (
+            f'<div class="health-head"><span class="hbadge {badge_class}">{esc(badge_text)}</span>'
+            f'<span class="hdate" title="{esc(date_title)}">{esc(date_text)}</span></div>'
+        )
+    else:
+        head = '<div class="health-head"><span class="hbadge unchecked">未检测</span></div>'
+
+    details_html = ""
+    if h["current"]:
+        if h["initError"]:
+            details_html = (
+                '<details class="hdetails"><summary>查看失败原因</summary><ul>'
+                f'<li><b>脚本初始化失败</b>：{esc(h["initError"])}</li></ul></details>'
+            )
+        elif details:
+            details_html = (
+                '<details class="hdetails"><summary>查看失败原因</summary><ul>'
+                + "".join(details)
+                + "</ul></details>"
+            )
+    return (
+        f'<div class="health">{head}'
+        f'<div class="pstats" aria-label="五平台实测结果">{"".join(stats)}</div>'
+        f"{details_html}</div>"
+    )
+
+
 def render_card(s: dict) -> str:
     version = f'<span class="ver">{esc(s["version"])}</span>' if s["version"] else ""
     desc = esc(s["description"]) if s["description"] else "暂无描述"
     author = f'<div><dt>作者</dt><dd>{esc(s["author"])}</dd></div>' if s["author"] else ""
     search = " ".join([s["name"], s["filename"], s["author"], s["description"], s["version"], s["category"]]).lower()
-    return f'''<article class="card" data-search="{esc(search)}">
+    health = s["_health"]
+    pass_platforms = " ".join(
+        pid for pid, _, _ in PLATFORMS if health["platforms"][pid]["status"] == "pass"
+    )
+    available = "1" if health["current"] and health["passedPlatforms"] > 0 else "0"
+    return f'''<article class="card" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}">
       <div class="card-head"><h3>{esc(s["name"])}</h3>{version}</div>
       <p class="desc" title="{esc(s["description"])}">{desc}</p>
+      {render_health_block(s)}
       <dl class="meta">
         {author}
         <div><dt>文件</dt><dd class="filename" title="{esc(s["filename"])}">{esc(s["filename"])}</dd></div>
@@ -330,7 +577,11 @@ def render_card(s: dict) -> str:
     </article>'''
 
 
-def write_site(release: dict, sources: list, notes: str) -> dict:
+
+def write_site(release: dict, sources: list, notes: str, health_state=None) -> dict:
+    for s in sources:
+        s["_health"] = health_for_source(s, health_state)
+    health_summary = build_health_summary(sources)
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     tag = release["tag_name"]
     published = fmt_beijing(release.get("published_at"))
@@ -357,6 +608,11 @@ def write_site(release: dict, sources: list, notes: str) -> dict:
         f'<p><a href="{esc(release_url)}" target="_blank" rel="noopener">在 GitHub 查看 Release</a></p></details>'
     )
 
+    if health_state and health_state.get("testedAt"):
+        health_tested = fmt_beijing(health_state["testedAt"]) + "（北京时间）"
+    else:
+        health_tested = "尚无"
+
     page = template
     replacements = {
         "{{SOURCE_REPO}}": esc(SOURCE_REPO),
@@ -367,6 +623,8 @@ def write_site(release: dict, sources: list, notes: str) -> dict:
         "{{YOUZHI_COUNT}}": str(counts.get("优质", 0)),
         "{{NOTES_BLOCK}}": notes_block,
         "{{GROUPS}}": "\n".join(groups),
+        "{{FILTERS}}": render_filters(len(sources), health_summary),
+        "{{HEALTH_TESTED}}": esc(health_tested),
     }
     for key, value in replacements.items():
         page = page.replace(key, value)
@@ -404,6 +662,7 @@ def write_site(release: dict, sources: list, notes: str) -> dict:
             "sha256": s["sha256"],
             "url": s["url"],
             "path": s["path"],
+            "health": s["_health"],
         })
     manifest = {
         "sourceRepo": SOURCE_REPO,
@@ -415,6 +674,13 @@ def write_site(release: dict, sources: list, notes: str) -> dict:
         "releaseNotes": notes.strip(),
         "siteUrl": f"{SITE_URL}/",
         "sourceCount": len(sources),
+        "health": {
+            "testedAt": health_state.get("testedAt") if isinstance(health_state, dict) else None,
+            "testDate": health_state.get("testDate") if isinstance(health_state, dict) else None,
+            "quality": health_state.get("quality") if isinstance(health_state, dict) else "128k",
+            "fixture": health_state.get("fixture") if isinstance(health_state, dict) else None,
+            "summary": health_summary,
+        },
         "sources": manifest_sources,
     }
     (SITE_DIR / "sources.json").write_text(
@@ -441,24 +707,65 @@ def write_state(release: dict, asset: dict, sources: list, blob: bytes) -> None:
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def write_health_jobs(sources: list) -> None:
+    jobs = [
+        {
+            "id": s["id"],
+            "name": s["name"],
+            "sha256": s["sha256"],
+            "file": f"site/{s['path']}",
+        }
+        for s in sources
+    ]
+    HEALTH_JOBS_PATH.write_text(
+        json.dumps({"version": 1, "jobs": jobs}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def write_step_summary(manifest: dict) -> None:
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
+    health = manifest.get("health") or {}
+    summary = health.get("summary") or {}
+    if health.get("testedAt"):
+        health_line = (
+            f"实测：{summary.get('withAnyPass', 0)}/{manifest['sourceCount']} 个音源"
+            f"至少 1 个平台通过；{summary.get('suspectedDead', 0)} 个疑似失效"
+            f"（128k，{health.get('testDate') or health.get('testedAt')}）"
+        )
+    else:
+        health_line = "实测：尚无结果"
     lines = [
         f"## 音源同步：{manifest['tag']}",
         "",
         f"- 发布时间：{manifest.get('publishedAt')}",
         f"- 音源数量：{manifest['sourceCount']}",
         f"- 索引页：{manifest['siteUrl']}",
+        f"- {health_line}",
         "",
-        "| 分类 | 名称 | 版本 | 固定链接 |",
-        "| --- | --- | --- | --- |",
+        "| 分类 | 名称 | 版本 | 固定链接 | QQ | 网易 | 酷狗 | 酷我 | 咪咕 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for s in manifest["sources"]:
         name = s["name"].replace("|", "\\|")
         version = s["version"].replace("|", "\\|")
-        lines.append(f"| {s['category']} | {name} | {version} | {s['url']} |")
+        h = s.get("health") or {}
+        cells = []
+        for pid, _, _ in PLATFORMS:
+            p = (h.get("platforms") or {}).get(pid) or {}
+            state = p.get("status")
+            if state == "pass":
+                latency = _latency_text(p.get("latencyMs"))
+                cells.append("✓" + (f" {latency}" if latency else ""))
+            elif state == "fail":
+                cells.append("疑似失效" if p.get("consecutiveFailures", 1) >= 2 else "✕")
+            else:
+                cells.append("—")
+        lines.append(
+            f"| {s['category']} | {name} | {version} | {s['url']} | " + " | ".join(cells) + " |"
+        )
     with open(path, "a", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
@@ -476,11 +783,18 @@ def main() -> int:
         sources, zip_notes = read_release_zip(blob)
         assign_ids(sources)
         notes = (release.get("body") or "").strip() or zip_notes
-        manifest = write_site(release, sources, notes)
+        health_state = load_health_state()
+        write_health_jobs(sources)
+        manifest = write_site(release, sources, notes, health_state)
         write_state(release, asset, sources, blob)
         write_step_summary(manifest)
 
         log(f"[sync] {len(sources)} sources -> {SITE_DIR}")
+        h = manifest["health"]
+        log(
+            f"[health] testedAt={h.get('testedAt')} "
+            f"pass-any={h['summary']['withAnyPass']} suspected-dead={h['summary']['suspectedDead']}"
+        )
         for s in manifest["sources"]:
             log(f"  {s['category']}  {s['id']}  {s['name']}  -> {s['url']}")
         return 0

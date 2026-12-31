@@ -18,6 +18,10 @@
   --accent-soft: #e8f6ef;
   --chip: #eef1f4;
   --code: #f0f2f5;
+  --warn: #9a4c00;
+  --warn-soft: #fff0df;
+  --danger: #b42318;
+  --danger-soft: #fde7e7;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,6 +35,10 @@
     --accent-soft: #10261d;
     --chip: #222a33;
     --code: #11161c;
+    --warn: #ffb65c;
+    --warn-soft: #3a2a12;
+    --danger: #ff8f85;
+    --danger-soft: #3b1d1c;
   }
 }
 * { box-sizing: border-box; }
@@ -79,6 +87,18 @@ main { padding-top: 28px; padding-bottom: 46px; }
 .notes summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
 .notes pre { margin: 0; padding: 0 16px 10px; white-space: pre-wrap; word-break: break-word; font: inherit; color: var(--muted); }
 .notes p { margin: 0; padding: 0 16px 14px; }
+.toolbar { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.toolbar h2 { margin: 0 0 9px; font-size: 16px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter {
+  padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.filter:hover { border-color: var(--accent); }
+.filter.is-active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.filter:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.fcount { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.filter-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 .group { margin-top: 30px; }
 .group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .group-head h2 { margin: 0; font-size: 22px; }
@@ -98,6 +118,32 @@ main { padding-top: 28px; padding-bottom: 46px; }
   background: var(--chip); color: var(--muted); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere;
 }
 .desc { margin: 7px 0 10px; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.health { margin: 0 0 10px; }
+.health-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-bottom: 6px; }
+.hbadge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; line-height: 1.7; white-space: nowrap;
+}
+.hbadge.pass { background: var(--accent-soft); color: var(--accent); }
+.hbadge.fail { background: var(--warn-soft); color: var(--warn); }
+.hbadge.dead { background: var(--danger-soft); color: var(--danger); }
+.hbadge.untested, .hbadge.unchecked { background: var(--chip); color: var(--muted); }
+.hdate { font-size: 12px; color: var(--muted); }
+.pstats { display: flex; flex-wrap: wrap; gap: 5px; }
+.pstat {
+  display: inline-block; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--muted); font-size: 11.5px; line-height: 1.55; white-space: nowrap;
+}
+.pstat b { margin-right: 2px; color: var(--text); font-weight: 600; }
+.pstat.pass { border-color: var(--accent); color: var(--accent); }
+.pstat.pass b { color: var(--accent); }
+.pstat.fail { border-color: var(--warn); color: var(--warn); }
+.pstat.dead { border-color: var(--danger); color: var(--danger); }
+.pstat.unchecked { opacity: .8; }
+.hdetails { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.hdetails summary { width: fit-content; cursor: pointer; }
+.hdetails ul { margin: 5px 0 0; padding-left: 18px; }
+.hdetails li { margin: 2px 0; overflow-wrap: anywhere; }
 .meta { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
 .meta > div { display: flex; gap: 8px; margin: 2px 0; min-width: 0; }
 .meta dt { flex: 0 0 auto; }
@@ -134,6 +180,7 @@ footer p { margin: 5px 0; }
       <li><b>{{SOURCE_COUNT}}</b> 个音源</li>
       <li><b>{{YOUZHI_COUNT}}</b> 个优质</li>
       <li>每 24 小时自动同步</li>
+      <li>实测：<b>{{HEALTH_TESTED}}</b></li>
     </ul>
     <label class="search">
       <span>搜索音源</span>
@@ -152,7 +199,14 @@ footer p { margin: 5px 0; }
     </ol>
     {{NOTES_BLOCK}}
   </section>
-  <p class="empty" id="empty" hidden>没有找到匹配的音源。</p>
+  <section class="toolbar" aria-labelledby="filters-title">
+    <h2 id="filters-title">按实测结果筛选</h2>
+    <div class="filters" id="filters" role="group" aria-label="按平台筛选音源">
+      {{FILTERS}}
+    </div>
+    <p class="filter-note">只测试各平台 128k 标准音质的 musicUrl 能否取到真实音频。通过数不是音质排名；单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
+  </section>
+  <p class="empty" id="empty" hidden>没有符合搜索和筛选条件的音源。</p>
   {{GROUPS}}
   <footer>
     <p>数据来源：<a href="{{SOURCE_REPO_URL}}" target="_blank" rel="noopener">{{SOURCE_REPO}}</a>。GitHub Actions 会自动拉取上游最新 Release 并更新本页文件。</p>
@@ -167,22 +221,48 @@ footer p { margin: 5px 0; }
   var shown = document.getElementById("shown");
   var empty = document.getElementById("empty");
   var total = cards.length;
+  var activeFilter = "all";
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll("#filters .filter"));
   function applyFilter() {
     var q = (input.value || "").trim().toLowerCase();
     var visible = 0;
     cards.forEach(function (card) {
       var ok = !q || card.getAttribute("data-search").indexOf(q) !== -1;
+      if (ok && activeFilter !== "all") {
+        if (activeFilter === "usable") {
+          ok = card.getAttribute("data-available") === "1";
+        } else {
+          var passPlatforms = " " + (card.getAttribute("data-platforms") || "") + " ";
+          ok = passPlatforms.indexOf(" " + activeFilter + " ") !== -1;
+        }
+      }
       card.hidden = !ok;
       if (ok) visible++;
     });
     groups.forEach(function (group) {
-      group.hidden = !group.querySelector(".card:not([hidden])");
+      var visibleInGroup = group.querySelectorAll(".card:not([hidden])").length;
+      group.hidden = visibleInGroup === 0;
+      var count = group.querySelector(".group-head .count");
+      if (count) count.textContent = visibleInGroup;
     });
     shown.textContent = visible + " / " + total + " 个音源";
     empty.hidden = visible !== 0;
   }
   if (input) {
     input.addEventListener("input", applyFilter);
+  }
+  if (filterButtons.length) {
+    document.getElementById("filters").addEventListener("click", function (event) {
+      var btn = event.target.closest ? event.target.closest(".filter") : null;
+      if (!btn) return;
+      activeFilter = btn.getAttribute("data-filter") || "all";
+      filterButtons.forEach(function (item) {
+        var active = item === btn;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      applyFilter();
+    });
   }
   document.addEventListener("click", function (event) {
     var btn = event.target.closest ? event.target.closest(".copy") : null;
