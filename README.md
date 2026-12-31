@@ -14,7 +14,7 @@
 
 ## 自动更新
 
-- `.github/workflows/sync.yml` 每 4 小时运行一次（UTC `17 */4 * * *`），也支持在 Actions 页面手动 `workflow_dispatch`。
+- `.github/workflows/sync.yml` 每天运行一次（UTC `17 0 * * *`，即北京时间 08:17），也支持在 Actions 页面手动 `workflow_dispatch`。
 - 取上游最新的非草稿 Release → 下载 zip → 解压全部 `.js` → 生成 `site/`：
   - `site/s/<id>.js`：原样字节，不改脚本；
   - `site/sources.json`：机器可读清单；
