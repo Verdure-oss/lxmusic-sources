@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>洛雪 / 澜音 音源固定链接</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --text: #171a1f;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --accent: #0c8b63;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8f6ef;
+  --chip: #eef1f4;
+  --code: #f0f2f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0f13;
+    --panel: #161b22;
+    --text: #e9edf2;
+    --muted: #98a2b3;
+    --line: #28303a;
+    --accent: #34c48b;
+    --accent-ink: #062318;
+    --accent-soft: #10261d;
+    --chip: #222a33;
+    --code: #11161c;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+.wrap { width: min(1120px, 100%); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.hero {
+  padding: 46px 0 30px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(900px 320px at 10% -40%, var(--accent-soft), transparent 65%),
+    var(--bg);
+}
+.eyebrow { margin: 0 0 10px; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: var(--accent); }
+h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.16; letter-spacing: -.02em; }
+h1 span { color: var(--accent); }
+.lede { max-width: 780px; margin: 14px 0 18px; font-size: 16px; color: var(--muted); }
+.facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 20px; padding: 0; }
+.facts li { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13px; color: var(--muted); }
+.facts b { color: var(--text); }
+.search { display: block; max-width: 640px; }
+.search span { display: block; margin-bottom: 5px; font-size: 12px; color: var(--muted); }
+.search input {
+  width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); color: var(--text); font: inherit; font-size: 16px; outline: none;
+}
+.search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.hint-line { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+main { padding-top: 28px; padding-bottom: 46px; }
+.howto, .notes {
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 18px 22px;
+}
+.howto h2 { margin: 0 0 8px; font-size: 18px; }
+.howto ol { margin: 0 0 10px; padding-left: 22px; }
+.howto li { margin: 5px 0; }
+.howto small { color: var(--muted); }
+.notes { padding: 0; overflow: hidden; margin-top: 10px; }
+.notes summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+.notes pre { margin: 0; padding: 0 16px 10px; white-space: pre-wrap; word-break: break-word; font: inherit; color: var(--muted); }
+.notes p { margin: 0; padding: 0 16px 14px; }
+.group { margin-top: 30px; }
+.group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.group-head h2 { margin: 0; font-size: 22px; }
+.count {
+  display: inline-block; min-width: 26px; padding: 1px 9px; border-radius: 999px;
+  text-align: center; font-size: 13px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.card {
+  display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+}
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card-head h3 { margin: 0; min-width: 0; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.ver {
+  flex: 0 0 auto; max-width: 48%; padding: 1px 8px; border-radius: 6px;
+  background: var(--chip); color: var(--muted); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere;
+}
+.desc { margin: 7px 0 10px; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.meta { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+.meta > div { display: flex; gap: 8px; margin: 2px 0; min-width: 0; }
+.meta dt { flex: 0 0 auto; }
+.meta dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+.copy, .open {
+  display: inline-block; padding: 7px 12px; border-radius: 8px; font: inherit; font-size: 13px;
+  line-height: 1.5; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+}
+.copy { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.copy:hover { filter: brightness(1.06); }
+.copy.ok { outline: 3px solid var(--accent-soft); }
+.open { border-color: var(--line); background: var(--panel); color: var(--text); }
+.open:hover { border-color: var(--accent); color: var(--accent); }
+.url { margin: 9px 0 0; padding: 7px 8px; border-radius: 6px; background: var(--code); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.url code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); }
+.empty { margin: 30px 0 0; padding: 20px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); }
+footer { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+footer p { margin: 5px 0; }
+@media (max-width: 520px) {
+  .hero { padding-top: 32px; }
+  .howto { padding: 16px; }
+  .card { padding: 14px 14px 11px; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">LX MUSIC · SOURCE SYNC</p>
+    <h1>洛雪 / 澜音 <span>音源固定链接</span></h1>
+    <p class="lede">自动同步自 <a href="{{SOURCE_REPO_URL}}" target="_blank" rel="noopener">{{SOURCE_REPO}}</a> 的最新 Release（{{TAG}}，{{PUBLISHED}} 北京时间更新）。链接固定不变，内容跟随上游更新。</p>
+    <ul class="facts">
+      <li><b>{{SOURCE_COUNT}}</b> 个音源</li>
+      <li><b>{{YOUZHI_COUNT}}</b> 个优质</li>
+      <li>每 4 小时自动同步</li>
+    </ul>
+    <label class="search">
+      <span>搜索音源</span>
+      <input id="q" type="search" placeholder="音源名 / 作者 / 描述 / 文件名…" autocomplete="off" spellcheck="false">
+    </label>
+    <p class="hint-line"><span id="shown">{{SOURCE_COUNT}} / {{SOURCE_COUNT}} 个音源</span> · <a href="sources.json" target="_blank">sources.json（机器可读清单）</a></p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="howto">
+    <h2>怎么用</h2>
+    <ol>
+      <li>在下面找到音源，点<b>「复制固定链接」</b>。</li>
+      <li><b>洛雪：</b>设置 → 自定义源管理 → 在线导入，粘贴链接。</li>
+      <li><b>澜音：</b>插件管理 → 添加插件 → 插件格式选「洛雪插件 (LX)」→ 在线导入，粘贴链接。<small>（2.x 需先装好 LX 兼容插件）</small></li>
+    </ol>
+    {{NOTES_BLOCK}}
+  </section>
+  <p class="empty" id="empty" hidden>没有找到匹配的音源。</p>
+  {{GROUPS}}
+  <footer>
+    <p>数据来源：<a href="{{SOURCE_REPO_URL}}" target="_blank" rel="noopener">{{SOURCE_REPO}}</a>。GitHub Actions 会自动拉取上游最新 Release 并更新本页文件。</p>
+    <p>音源脚本为第三方作品，版权归原作者所有；本页只做自动转存与固定链接。若某源失效，请以索引页的最新文件为准。</p>
+  </footer>
+</main>
+<script>
+(function () {
+  var input = document.getElementById("q");
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".group"));
+  var shown = document.getElementById("shown");
+  var empty = document.getElementById("empty");
+  var total = cards.length;
+  function applyFilter() {
+    var q = (input.value || "").trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function (card) {
+      var ok = !q || card.getAttribute("data-search").indexOf(q) !== -1;
+      card.hidden = !ok;
+      if (ok) visible++;
+    });
+    groups.forEach(function (group) {
+      group.hidden = !group.querySelector(".card:not([hidden])");
+    });
+    shown.textContent = visible + " / " + total + " 个音源";
+    empty.hidden = visible !== 0;
+  }
+  if (input) {
+    input.addEventListener("input", applyFilter);
+  }
+  document.addEventListener("click", function (event) {
+    var btn = event.target.closest ? event.target.closest(".copy") : null;
+    if (!btn) return;
+    var text = btn.getAttribute("data-url");
+    function done(ok) {
+      btn.textContent = ok ? "已复制 ✓" : "复制失败，请手动复制";
+      btn.classList.toggle("ok", ok);
+      window.setTimeout(function () {
+        btn.textContent = "复制固定链接";
+        btn.classList.remove("ok");
+      }, 1800);
+    }
+    function legacyCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
