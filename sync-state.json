@@ -1,13 +1,13 @@
 {
   "sourceRepo": "guoyue2010/lxmusic-",
-  "tag": "V261228",
-  "publishedAt": "2026-12-28T13:17:37Z",
-  "releaseUrl": "https://github.com/guoyue2010/lxmusic-/releases/tag/V261228",
+  "tag": "V270101",
+  "publishedAt": "2026-12-31T16:39:53Z",
+  "releaseUrl": "https://github.com/guoyue2010/lxmusic-/releases/tag/V270101",
   "asset": {
-    "name": "V261228.zip",
-    "size": 1228621,
-    "sha256": "bc56ae415373fd08af2412dcb5787cc2d03c3cf22805d6f2f005586d612fd41c"
+    "name": "V270101.zip",
+    "size": 1275145,
+    "sha256": "bcfc1958e9abca4797633abe52b9d506d24f7bd65589b68f80dce7e9eaae60cf"
   },
   "sourceCount": 27,
-  "fingerprint": "72c92dd4e01f32f15bee8b0189385deb8e20dc3336b29c7befcc9316a3df4dc1"
+  "fingerprint": "1419bbe67cf5b6af6b45d15f333a1de21e7100c99548989da27e80a96dc2f4d3"
 }
