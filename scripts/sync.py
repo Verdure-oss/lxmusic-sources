@@ -30,12 +30,15 @@ API_ROOT = "https://api.github.com"
 SOURCE_REPO = os.environ.get("SOURCE_REPO", "guoyue2010/lxmusic-")
 SITE_URL = os.environ.get("SITE_URL", "https://verdure-oss.github.io/lxmusic-sources").rstrip("/")
 TEMPLATE_PATH = ROOT / "scripts" / "page_template.html"
+CHANGELOG_TEMPLATE_PATH = ROOT / "scripts" / "changelog_template.html"
 SITE_DIR = ROOT / "site"
 STATE_PATH = ROOT / "sync-state.json"
 HEALTH_STATE_PATH = ROOT / "health-state.json"
 HEALTH_JOBS_PATH = ROOT / "health-jobs.json"
 
-SCORE_PER_PLATFORM = 17
+SCORE_COVERAGE_MAX = 85
+PLATFORM_WEIGHTS = {"tx": 2, "wy": 2, "kg": 1, "kw": 1, "mg": 1}
+SCORE_WEIGHT_TOTAL = sum(PLATFORM_WEIGHTS.values())
 SCORE_SPEED_MAX = 15.0
 SCORE_SPEED_FULL_MS = 1000
 SCORE_SPEED_ZERO_MS = 10000
@@ -43,6 +46,7 @@ SCORE_SPEED_ZERO_MS = 10000
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_JS_BYTES = 32 * 1024 * 1024
 MAX_TOTAL_JS_BYTES = 96 * 1024 * 1024
+MAX_CHANGELOG_PAGES = 20
 
 CATEGORIES = ("优质", "一般", "其他")
 CATEGORY_RANK = {name: i for i, name in enumerate(CATEGORIES)}
@@ -129,6 +133,43 @@ def choose_release(tag: str | None):
         key=lambda pair: (pair[0].get("published_at") or "", pair[0].get("created_at") or ""),
     )
     return chosen
+
+
+def fetch_release_history() -> list[dict]:
+    """Fetch every published release (newest first) for the changelog."""
+    releases = []
+    seen = set()
+    for page in range(1, MAX_CHANGELOG_PAGES + 1):
+        batch = api_json(
+            f"{API_ROOT}/repos/{SOURCE_REPO}/releases?per_page=100&page={page}"
+        )
+        if not isinstance(batch, list):
+            raise SyncError("GitHub releases API returned a non-list response")
+        if not batch:
+            break
+        for release in batch:
+            if release.get("draft"):
+                continue
+            key = release.get("id") or release.get("tag_name")
+            if key in seen:
+                continue
+            seen.add(key)
+            releases.append(release)
+        if len(batch) < 100:
+            break
+        if page == MAX_CHANGELOG_PAGES:
+            raise SyncError("release history exceeds the supported page limit")
+    if not releases:
+        raise SyncError("GitHub releases API returned no published releases")
+    releases.sort(
+        key=lambda r: (
+            r.get("published_at") or r.get("created_at") or "",
+            r.get("id") or 0,
+        ),
+        reverse=True,
+    )
+    log(f"[sync] release history: {len(releases)} published releases")
+    return releases
 
 
 def download_archive(asset: dict) -> bytes:
@@ -373,15 +414,23 @@ def _number(value):
 def compute_health_score(passed: int, failed: int, platforms: dict):
     """Return the transparent 0-100 health score and its two components.
 
-    Coverage is 17 points per passing platform (85 total), so one extra
-    passing platform always outweighs the entire 15-point speed bonus.
+    The 85 coverage points are split by platform weight: QQ Music and
+    NetEase Cloud Music get two shares each, while Kugou, Kuwo and Migu
+    get one share each. Speed is worth up to 15 points.
     """
     if passed == 0:
         if failed == 0:
             return None, None
         return 0, {"coverage": 0, "speed": 0.0, "averageLatencyMs": None}
 
-    coverage = passed * SCORE_PER_PLATFORM
+    earned_weight = sum(
+        PLATFORM_WEIGHTS[pid]
+        for pid, p in platforms.items()
+        if pid in PLATFORM_WEIGHTS and p.get("status") == "pass"
+    )
+    coverage = round(SCORE_COVERAGE_MAX * earned_weight / SCORE_WEIGHT_TOTAL, 1)
+    if float(coverage).is_integer():
+        coverage = int(coverage)
     latencies = [
         p["latencyMs"]
         for p in platforms.values()
@@ -567,7 +616,7 @@ def render_health_block(s: dict) -> str:
         average_text = _latency_text(parts.get("averageLatencyMs"))
         detail = (
             f"实测分 {h['score']}/100 = 平台覆盖 {parts['coverage']}/85"
-            "（每通过 1 个平台 17 分）"
+            "（QQ音乐、网易云音乐各权重 2，酷狗、酷我、咪咕各权重 1）"
             f" + 速度 {parts['speed']:g}/15"
         )
         if average_text:
@@ -651,8 +700,278 @@ def render_card(s: dict) -> str:
     </article>'''
 
 
+_RELEASE_IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+_RELEASE_ATTR_RE = re.compile(
+    r"""([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))"""
+)
+_RELEASE_MD_IMAGE_LINK_RE = re.compile(
+    r"\[!\[([^\]]*)\]\((https?://[^\s)]+)\)\]\((https?://[^\s)]+)\)"
+)
+_RELEASE_MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\((https?://[^\s)]+)\)")
+_RELEASE_MD_LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https?://[^\s)]+)\)")
+_RELEASE_BARE_URL_RE = re.compile(r"https?://[^\s<>\"']+")
 
-def write_site(release: dict, sources: list, notes: str, health_state=None) -> dict:
+
+def _release_attr(tag: str, wanted: str) -> str:
+    for match in _RELEASE_ATTR_RE.finditer(tag):
+        if match.group(1).lower() != wanted:
+            continue
+        value = match.group(2)
+        if value is None:
+            value = match.group(3) if match.group(3) is not None else match.group(4)
+        return html.unescape(value or "")
+    return ""
+
+
+def _release_inline(text: str) -> str:
+    """Render the small, safe inline Markdown subset used in release notes."""
+    stash: list[str] = []
+
+    def put(fragment: str) -> str:
+        key = f"\ue000{len(stash)}\ue001"
+        stash.append(fragment)
+        return key
+
+    def anchor(url: str, label: str, css_class: str = "") -> str:
+        class_attr = f' class="{css_class}"' if css_class else ""
+        return (
+            f'<a{class_attr} href="{esc(url)}" target="_blank" rel="noopener">'
+            f"{html.escape(label)}</a>"
+        )
+
+    def raw_img(match):
+        tag = match.group(0)
+        src = _release_attr(tag, "src").strip()
+        if not re.match(r"^https?://", src, re.IGNORECASE):
+            return tag
+        alt = _release_attr(tag, "alt").strip() or "查看图片"
+        return put(anchor(src, f"🖼 {alt}", "imglink"))
+
+    text = _RELEASE_IMG_TAG_RE.sub(raw_img, text)
+
+    def linked_img(match):
+        alt = match.group(1).strip() or "查看图片"
+        return put(anchor(match.group(3), f"🖼 {alt}", "imglink"))
+
+    text = _RELEASE_MD_IMAGE_LINK_RE.sub(linked_img, text)
+
+    def md_img(match):
+        alt = match.group(1).strip() or "查看图片"
+        return put(anchor(match.group(2), f"🖼 {alt}", "imglink"))
+
+    text = _RELEASE_MD_IMAGE_RE.sub(md_img, text)
+
+    def md_link(match):
+        return put(anchor(match.group(2), match.group(1)))
+
+    text = _RELEASE_MD_LINK_RE.sub(md_link, text)
+
+    def bare_url(match):
+        raw = match.group(0)
+        url = raw
+        trailing = ""
+        while url and url[-1] in ".,;:!?*)]}，。；：！？）】":
+            trailing = url[-1] + trailing
+            url = url[:-1]
+        if not url:
+            return raw
+        return put(anchor(url, url)) + trailing
+
+    text = _RELEASE_BARE_URL_RE.sub(bare_url, text)
+    text = html.escape(text, quote=True)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", text)
+    for index, fragment in enumerate(stash):
+        text = text.replace(f"\ue000{index}\ue001", fragment)
+    return text
+
+
+def _release_table_separator(line: str) -> bool:
+    stripped = line.strip()
+    if "|" not in stripped:
+        return False
+    cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+    return len(cells) >= 2 and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells)
+
+
+def render_release_body(body: str) -> str:
+    """Render release-note text without allowing raw HTML or unsafe URLs."""
+    text = (body or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not text:
+        return '<p class="release-empty">（作者没有填写更新说明）</p>'
+    lines = text.split("\n")
+    out: list[str] = []
+    paragraph: list[str] = []
+
+    def flush_paragraph() -> None:
+        nonlocal paragraph
+        if paragraph:
+            out.append(
+                "<p>" + "<br>\n".join(_release_inline(line) for line in paragraph) + "</p>"
+            )
+            paragraph = []
+
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        if not stripped:
+            flush_paragraph()
+            i += 1
+            continue
+
+        if re.fullmatch(r"(?:-{3,}|\*{3,}|_{3,})", stripped):
+            flush_paragraph()
+            out.append("<hr>")
+            i += 1
+            continue
+
+        heading = re.match(r"^(#{1,6})\s*(.+)$", stripped)
+        if heading:
+            flush_paragraph()
+            level = min(6, len(heading.group(1)) + 2)
+            out.append(f"<h{level}>{_release_inline(heading.group(2).strip())}</h{level}>")
+            i += 1
+            continue
+
+        if stripped.startswith(">"):
+            flush_paragraph()
+            quote_lines = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                inner = re.sub(r"^\s*>\s?", "", lines[i]).strip()
+                quote_lines.append(_release_inline(inner) if inner else "")
+                i += 1
+            out.append("<blockquote>" + "<br>\n".join(quote_lines) + "</blockquote>")
+            continue
+
+        if (
+            i + 1 < len(lines)
+            and "|" in stripped
+            and _release_table_separator(lines[i + 1])
+        ):
+            flush_paragraph()
+            header_cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+            i += 2
+            rows = []
+            while i < len(lines) and lines[i].strip() and "|" in lines[i]:
+                rows.append([cell.strip() for cell in lines[i].strip().strip("|").split("|")])
+                i += 1
+            column_count = max(
+                [len(header_cells)] + [len(row) for row in rows]
+            )
+            header_cells += [""] * (column_count - len(header_cells))
+            table = ['<div class="table-wrap"><table><thead><tr>']
+            table.extend(f"<th>{_release_inline(cell)}</th>" for cell in header_cells)
+            table.append("</tr></thead><tbody>")
+            for row in rows:
+                row += [""] * (column_count - len(row))
+                table.append("<tr>" + "".join(f"<td>{_release_inline(cell)}</td>" for cell in row) + "</tr>")
+            table.append("</tbody></table></div>")
+            out.append("".join(table))
+            continue
+
+        unordered = re.match(r"^\s*[-*+]\s+", lines[i])
+        ordered = re.match(r"^\s*\d+[.、)]\s*", lines[i])
+        if unordered or ordered:
+            flush_paragraph()
+            tag = "ol" if ordered else "ul"
+            item_pattern = r"^\s*\d+[.、)]\s*" if ordered else r"^\s*[-*+]\s+"
+            items = []
+            while i < len(lines):
+                item_match = re.match(item_pattern, lines[i])
+                if not item_match:
+                    break
+                item = lines[i][item_match.end():].strip()
+                items.append(f"<li>{_release_inline(item)}</li>")
+                i += 1
+            out.append(f"<{tag}>" + "".join(items) + f"</{tag}>")
+            continue
+
+        paragraph.append(stripped)
+        i += 1
+
+    flush_paragraph()
+    return "\n".join(out)
+
+
+def build_release_records(releases: list[dict], current_tag: str) -> list[dict]:
+    records = []
+    for release in releases:
+        tag = release.get("tag_name") or ""
+        published_at = release.get("published_at") or release.get("created_at")
+        html_url = release.get("html_url") or (
+            f"https://github.com/{SOURCE_REPO}/releases/tag/{quote(tag, safe='')}"
+        )
+        body = (release.get("body") or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+        records.append(
+            {
+                "tag": tag,
+                "name": release.get("name") or tag,
+                "publishedAt": published_at,
+                "publishedAtBeijing": fmt_beijing(published_at),
+                "htmlUrl": html_url,
+                "prerelease": bool(release.get("prerelease")),
+                "current": tag == current_tag,
+                "body": body,
+            }
+        )
+    return records
+
+
+def render_changelog_entry(record: dict) -> str:
+    badges = []
+    if record.get("current"):
+        badges.append('<span class="relbadge current">当前同步</span>')
+    if record.get("prerelease"):
+        badges.append('<span class="relbadge pre">预发布</span>')
+    search = " ".join(
+        (record.get("tag") or "", record.get("name") or "", record.get("body") or "")
+    ).lower()
+    date_text = record.get("publishedAtBeijing") or "未知时间"
+    return f'''<article class="release" data-search="{esc(search)}">
+  <div class="release-head">
+    <h2><a href="{esc(record["htmlUrl"])}" target="_blank" rel="noopener">{esc(record["tag"])}</a>{"".join(badges)}</h2>
+    <p class="release-meta"><time datetime="{esc(record.get("publishedAt") or "")}">{esc(date_text)} 北京时间</time> · <a href="{esc(record["htmlUrl"])}" target="_blank" rel="noopener">GitHub 原文 ↗</a></p>
+  </div>
+  <div class="release-body">{render_release_body(record.get("body") or "")}</div>
+</article>'''
+
+
+def write_changelog(records: list[dict], release: dict) -> None:
+    template = CHANGELOG_TEMPLATE_PATH.read_text(encoding="utf-8")
+    replacements = {
+        "{{SOURCE_REPO}}": esc(SOURCE_REPO),
+        "{{SOURCE_REPO_URL}}": f"https://github.com/{esc(SOURCE_REPO)}",
+        "{{CURRENT_TAG}}": esc(release.get("tag_name") or ""),
+        "{{RELEASE_COUNT}}": str(len(records)),
+        "{{LATEST_PUBLISHED}}": esc(records[0]["publishedAtBeijing"]) if records else "—",
+    }
+    page = template
+    for key, value in replacements.items():
+        page = page.replace(key, value)
+    remaining = set(re.findall(r"\{\{[A-Z_]+\}\}", page))
+    if remaining != {"{{RELEASES}}"}:
+        raise SyncError(f"unexpected changelog template placeholders: {sorted(remaining)}")
+    entries = "\n".join(render_changelog_entry(record) for record in records)
+    page = page.replace("{{RELEASES}}", entries)
+    (SITE_DIR / "changelog.html").write_text(page, encoding="utf-8")
+
+    payload = {
+        "sourceRepo": SOURCE_REPO,
+        "sourceRepoUrl": f"https://github.com/{SOURCE_REPO}",
+        "currentTag": release.get("tag_name"),
+        "releaseCount": len(records),
+        "releases": records,
+    }
+    (SITE_DIR / "releases.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+
+def write_site(
+    release: dict, sources: list, notes: str, health_state=None, changelog=None
+) -> dict:
+    changelog = changelog or []
     for s in sources:
         s["_health"] = health_for_source(s, health_state)
     health_summary = build_health_summary(sources)
@@ -676,10 +995,16 @@ def write_site(release: dict, sources: list, notes: str, health_state=None) -> d
         )
 
     notes_html = esc(notes.strip()) if notes and notes.strip() else "（上游没有填写更新说明）"
+    archive_link = (
+        f' · <a href="changelog.html">查看全部更新日志（{len(changelog)} 期）</a>'
+        if changelog
+        else ""
+    )
     notes_block = (
         f'<details class="notes"><summary>上游本期更新说明（{esc(tag)}）</summary>'
         f'<pre>{notes_html}</pre>'
-        f'<p><a href="{esc(release_url)}" target="_blank" rel="noopener">在 GitHub 查看 Release</a></p></details>'
+        f'<p><a href="{esc(release_url)}" target="_blank" rel="noopener">在 GitHub 查看 Release</a>'
+        f'{archive_link}</p></details>'
     )
 
     if health_state and health_state.get("testedAt"):
@@ -721,6 +1046,8 @@ def write_site(release: dict, sources: list, notes: str, health_state=None) -> d
     (SITE_DIR / "s").mkdir(parents=True, exist_ok=True)
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (SITE_DIR / "index.html").write_text(page, encoding="utf-8")
+    if changelog:
+        write_changelog(changelog, release)
 
     manifest_sources = []
     for s in sources:
@@ -754,7 +1081,9 @@ def write_site(release: dict, sources: list, notes: str, health_state=None) -> d
             "quality": health_state.get("quality") if isinstance(health_state, dict) else "128k",
             "fixture": health_state.get("fixture") if isinstance(health_state, dict) else None,
             "scoreRule": {
-                "coveragePerPlatform": SCORE_PER_PLATFORM,
+                "coverageMax": SCORE_COVERAGE_MAX,
+                "platformWeights": PLATFORM_WEIGHTS,
+                "weightTotal": SCORE_WEIGHT_TOTAL,
                 "speedMax": SCORE_SPEED_MAX,
                 "speedFullMs": SCORE_SPEED_FULL_MS,
                 "speedZeroMs": SCORE_SPEED_ZERO_MS,
@@ -763,6 +1092,12 @@ def write_site(release: dict, sources: list, notes: str, health_state=None) -> d
         },
         "sources": manifest_sources,
     }
+    if changelog:
+        manifest["changelog"] = {
+            "count": len(changelog),
+            "url": f"{SITE_URL}/changelog.html",
+            "dataUrl": f"{SITE_URL}/releases.json",
+        }
     (SITE_DIR / "sources.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -865,9 +1200,11 @@ def main() -> int:
         sources, zip_notes = read_release_zip(blob)
         assign_ids(sources)
         notes = (release.get("body") or "").strip() or zip_notes
+        history = fetch_release_history()
+        changelog = build_release_records(history, tag)
         health_state = load_health_state()
         write_health_jobs(sources)
-        manifest = write_site(release, sources, notes, health_state)
+        manifest = write_site(release, sources, notes, health_state, changelog)
         write_state(release, asset, sources, blob)
         write_step_summary(manifest)
 

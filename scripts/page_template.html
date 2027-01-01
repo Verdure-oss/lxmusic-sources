@@ -201,7 +201,7 @@ footer p { margin: 5px 0; }
       <span>搜索音源</span>
       <input id="q" type="search" placeholder="音源名 / 作者 / 描述 / 文件名…" autocomplete="off" spellcheck="false">
     </label>
-    <p class="hint-line"><span id="shown">{{SOURCE_COUNT}} / {{SOURCE_COUNT}} 个音源</span> · <a href="sources.json" target="_blank">sources.json（机器可读清单）</a></p>
+    <p class="hint-line"><span id="shown">{{SOURCE_COUNT}} / {{SOURCE_COUNT}} 个音源</span> · <a href="sources.json" target="_blank">sources.json（机器可读清单）</a> · <a href="changelog.html">全部更新日志</a></p>
   </div>
 </header>
 <main class="wrap">
@@ -219,7 +219,7 @@ footer p { margin: 5px 0; }
     <div class="filters" id="filters" role="group" aria-label="按平台筛选音源">
       {{FILTERS}}
     </div>
-    <p class="filter-note">只测试各平台 128k 标准音质的 musicUrl 能否取到真实音频。实测分 = 平台覆盖 85 分（每通过一个平台 17 分）+ 速度 15 分（通过平台平均耗时 ≤1 秒满分、≥10 秒 0 分，中间线性）；只反映可用性与响应速度，不是音质排名。单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
+    <p class="filter-note">只测试各平台 128k 标准音质的 musicUrl 能否取到真实音频。实测分 = 平台覆盖 85 分（QQ音乐、网易云音乐各权重 2，酷狗、酷我、咪咕各权重 1，按通过平台的权重占比分配）+ 速度 15 分（通过平台平均耗时 ≤1 秒满分、≥10 秒 0 分，中间线性）；只反映可用性与响应速度，不是音质排名。单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
     <div class="sortbar" id="sortbar" role="group" aria-label="音源排序">
       <span class="sortlabel">排序</span>
       <button class="sortbtn is-active" type="button" data-sort="default" aria-pressed="true">默认（优质 / 一般）</button>
