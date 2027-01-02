@@ -156,7 +156,10 @@ main { padding-top: 28px; padding-bottom: 46px; }
   background: var(--code); color: var(--text); font-size: 12px; font-weight: 600; line-height: 1.7; white-space: nowrap;
 }
 .hscore b { font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.hscore.comp { background: var(--accent-soft); color: var(--accent); }
+.hscore.comp b { color: var(--accent); }
 .scoreparts { margin: -2px 0 6px; font-size: 11.5px; color: var(--muted); }
+.scoreparts.comp { color: var(--accent); font-weight: 600; }
 .hdate { font-size: 12px; color: var(--muted); }
 .pstats { display: flex; flex-wrap: wrap; gap: 5px; }
 .pstat {
@@ -173,6 +176,26 @@ main { padding-top: 28px; padding-bottom: 46px; }
 .hdetails summary { width: fit-content; cursor: pointer; }
 .hdetails ul { margin: 5px 0 0; padding-left: 18px; }
 .hdetails li { margin: 2px 0; overflow-wrap: anywhere; }
+.highbox { margin-top: 7px; }
+.highline { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: baseline; font-size: 12px; color: var(--muted); }
+.highline b { color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; }
+.htiers { list-style: none; margin: 6px 0 0 !important; padding: 0 !important; }
+.htiers > li { margin: 0 0 6px !important; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
+.htier-head { display: flex; flex-wrap: wrap; gap: 3px 7px; align-items: baseline; color: var(--text); }
+.htier-id { font-size: 10.5px; color: var(--muted); }
+.htier-score { color: var(--accent); font-weight: 700; }
+.htier-meta { flex-basis: 100%; color: var(--muted); font-size: 11.5px; }
+.hpstats { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.hp { display: inline-block; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--muted); font-size: 11px; line-height: 1.5; white-space: nowrap; }
+.hp b { color: var(--text); font-weight: 600; margin-right: 2px; }
+.hp.pass { border-color: var(--accent); color: var(--accent); }
+.hp.pass b { color: var(--accent); }
+.hp.partial { border-color: var(--warn); color: var(--warn); }
+.hp.partial b { color: var(--warn); }
+.hp.fail { border-color: var(--danger); color: var(--danger); }
+.hp.fail b { color: var(--danger); }
+.hp.unchecked { opacity: .8; }
+.highnote { margin: 5px 0 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
 .meta { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
 .meta > div { display: flex; gap: 8px; margin: 2px 0; min-width: 0; }
 .meta dt { flex: 0 0 auto; }
@@ -237,17 +260,17 @@ footer p { margin: 5px 0; }
     <div class="filters" id="filters" role="group" aria-label="按平台筛选音源">
       {{FILTERS}}
     </div>
-    <p class="filter-note">只测试各平台 128k 标准音质的 musicUrl 能否取到真实音频。实测分 = 平台覆盖 85 分（QQ音乐、网易云音乐各权重 2，酷狗、酷我、咪咕各权重 1，按通过平台的权重占比分配）+ 速度 15 分（通过平台平均耗时 ≤1 秒满分、≥10 秒 0 分，中间线性）；只反映可用性与响应速度，不是音质排名。单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
+    <p class="filter-note"><b>标准档</b>只测各平台 128k 标准音质的 musicUrl 能否取到真实音频（覆盖 85 分 + 速度 15 分；QQ音乐、网易云音乐各权重 2，酷狗、酷我、咪咕各权重 1；通过平台平均耗时 ≤1 秒速度满分、≥10 秒 0 分，中间线性）。<b>高阶实测</b>对超高解析、高清臻音、全景环绕、全景增强、超清母带五档分别测：每档取各平台 3 首固定曲，按同口径算档位分（满分 100），五档平均为高阶实测分。<b>综合评分</b> = 标准实测分 ×30% + 高阶实测分 ×70%。未声明或未测的平台计入该档分母（按未通过计分）。测的是链接能否取到音频字节及耗时，不做听感或真伪鉴定；单次失败标「本次失败」，连续两次失败才标「疑似失效」。</p>
     <div class="sortbar" id="sortbar" role="group" aria-label="音源排序">
       <span class="sortlabel">排序</span>
       <button class="sortbtn is-active" type="button" data-sort="default" aria-pressed="true">默认（优质 / 一般）</button>
-      <button class="sortbtn" type="button" data-sort="score" aria-pressed="false">按实测分从高到低</button>
+      <button class="sortbtn" type="button" data-sort="score" aria-pressed="false">按综合评分从高到低</button>
     </div>
   </section>
   <p class="empty" id="empty" hidden>没有符合搜索和筛选条件的音源。</p>
   {{GROUPS}}
   <section class="group" id="score-group" hidden>
-    <div class="group-head"><h2>实测分榜</h2><span class="count">0</span></div>
+    <div class="group-head"><h2>综合评分榜</h2><span class="count">0</span></div>
     <div class="cards" id="score-cards"></div>
   </section>
   <footer>
@@ -278,7 +301,8 @@ footer p { margin: 5px 0; }
     originalParents.set(card, card.parentNode);
   });
   function scoreValue(card) {
-    var raw = card.getAttribute("data-score");
+    var raw = card.getAttribute("data-comp-score");
+    if (raw === null || raw === "") raw = card.getAttribute("data-score");
     return raw === null || raw === "" ? -1 : Number(raw);
   }
   function latencyValue(card) {
@@ -382,7 +406,7 @@ footer p { margin: 5px 0; }
       cards.forEach(function (card) {
         var fresh = freshById.get(card.getAttribute("data-id"));
         if (!fresh) return;
-        ["data-platforms", "data-available", "data-score", "data-avg-latency"].forEach(function (name) {
+        ["data-platforms", "data-available", "data-score", "data-comp-score", "data-avg-latency"].forEach(function (name) {
           var value = fresh.getAttribute(name) || "";
           if (card.getAttribute(name) !== value) {
             card.setAttribute(name, value);

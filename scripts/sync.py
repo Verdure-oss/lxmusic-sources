@@ -42,6 +42,16 @@ SCORE_WEIGHT_TOTAL = sum(PLATFORM_WEIGHTS.values())
 SCORE_SPEED_MAX = 15.0
 SCORE_SPEED_FULL_MS = 1000
 SCORE_SPEED_ZERO_MS = 10000
+HIGH_TIERS = (
+    ("flac24bit", "超高解析"),
+    ("hires", "高清臻音"),
+    ("atmos", "全景环绕"),
+    ("atmos_plus", "全景增强"),
+    ("master", "超清母带"),
+)
+HIGH_TRACKS_PER_PLATFORM = 3
+STANDARD_SCORE_WEIGHT = 0.3
+HIGH_SCORE_WEIGHT = 0.7
 
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_JS_BYTES = 32 * 1024 * 1024
@@ -381,7 +391,7 @@ def load_health_state():
         return None
     if not (
         isinstance(state, dict)
-        and state.get("version") == 1
+        and state.get("version") in (1, 2)
         and isinstance(state.get("sources"), dict)
     ):
         log("[sync] warning: ignoring unsupported health state")
@@ -403,6 +413,8 @@ def unchecked_health() -> dict:
         "initError": None,
         "score": None,
         "scoreParts": None,
+        "comprehensiveScore": None,
+        "high": None,
         "platforms": {pid: {"status": "unchecked"} for pid, _, _ in PLATFORMS},
     }
 
@@ -456,6 +468,113 @@ def compute_health_score(passed: int, failed: int, platforms: dict):
     }
 
 
+def _speed_points(average) -> float:
+    if average is None:
+        return 0.0
+    if average <= SCORE_SPEED_FULL_MS:
+        return SCORE_SPEED_MAX
+    if average >= SCORE_SPEED_ZERO_MS:
+        return 0.0
+    ratio = (SCORE_SPEED_ZERO_MS - average) / (SCORE_SPEED_ZERO_MS - SCORE_SPEED_FULL_MS)
+    return round(SCORE_SPEED_MAX * ratio, 1)
+
+
+def compute_high_health(raw: dict):
+    """Turn one source's raw 5-tier results into the page's display/scoring view.
+
+    Each high-quality tier is scored independently: 85 points are split over
+    5 platforms x 3 fixed tracks (platform weights 2/2/1/1/1), and latency of
+    successful reads is worth up to 15 points under the same 1s..10s scale.
+    Platforms that did not declare the tier are part of the denominator, so a
+    source cannot win the tier score by simply not claiming support.
+    """
+    high = raw.get("high") if isinstance(raw, dict) else None
+    if not isinstance(high, dict) or not isinstance(high.get("tiers"), dict):
+        return None
+    raw_tiers = high["tiers"]
+    tiers = {}
+    for qid, label in HIGH_TIERS:
+        raw_tier = raw_tiers.get(qid) if isinstance(raw_tiers.get(qid), dict) else {}
+        raw_platforms = raw_tier.get("byPlatform") if isinstance(raw_tier.get("byPlatform"), dict) else {}
+        platforms = {}
+        passed_total = failed_total = untested_total = 0
+        latency_total = 0
+        for pid, full, _ in PLATFORMS:
+            p = raw_platforms.get(pid) if isinstance(raw_platforms.get(pid), dict) else {}
+            status = p.get("status") if p.get("status") in ("pass", "partial", "fail", "untested") else "untested"
+            total = p.get("total")
+            total = int(total) if _number(total) and total >= 0 else HIGH_TRACKS_PER_PLATFORM
+            total = min(total, HIGH_TRACKS_PER_PLATFORM)
+            passed = p.get("passed")
+            passed = max(0, min(total, int(passed))) if _number(passed) and passed >= 0 else 0
+            failed = p.get("failed")
+            failed = max(0, min(total - passed, int(failed))) if _number(failed) and failed >= 0 else 0
+            if status == "untested":
+                passed = failed = 0
+            if status in ("pass", "partial", "fail") and passed + failed == 0 and total:
+                failed = total
+            latency = p.get("latencySumMs")
+            latency = latency if _number(latency) and latency >= 0 else 0
+            if passed == 0:
+                latency = 0
+            passed_total += passed
+            failed_total += failed
+            untested_total += max(0, total - passed - failed)
+            latency_total += latency
+            tracks = []
+            if isinstance(p.get("tracks"), list):
+                for track in p["tracks"][:HIGH_TRACKS_PER_PLATFORM]:
+                    if not isinstance(track, dict):
+                        continue
+                    tracks.append({
+                        "name": str(track.get("name") or "")[:120],
+                        "status": "pass" if track.get("status") == "pass" else "fail",
+                        "latencyMs": int(track["latencyMs"]) if _number(track.get("latencyMs")) and track.get("latencyMs") >= 0 else None,
+                        "error": str(track.get("error") or "")[:160] or None,
+                    })
+            platforms[pid] = {
+                "status": status,
+                "passed": passed,
+                "failed": failed,
+                "total": total,
+                "averageLatencyMs": int(round(latency / passed)) if passed else None,
+                "tracks": tracks,
+            }
+        weighted_passed = sum(PLATFORM_WEIGHTS[pid] * platforms[pid]["passed"] for pid, _, _ in PLATFORMS)
+        denominator = SCORE_WEIGHT_TOTAL * HIGH_TRACKS_PER_PLATFORM
+        coverage = round(SCORE_COVERAGE_MAX * weighted_passed / denominator, 1)
+        if float(coverage).is_integer():
+            coverage = int(coverage)
+        average = int(round(latency_total / passed_total)) if passed_total else None
+        speed = _speed_points(average)
+        score = min(100, int(coverage + speed + 0.5))
+        total_tests = len(PLATFORMS) * HIGH_TRACKS_PER_PLATFORM
+        if passed_total == total_tests:
+            status = "pass"
+        elif passed_total == 0 and failed_total == 0:
+            status = "untested"
+        elif passed_total == 0:
+            status = "fail"
+        else:
+            status = "partial"
+        tiers[qid] = {
+            "label": label,
+            "status": status,
+            "score": score,
+            "coverage": coverage,
+            "speed": speed,
+            "successRate": round(passed_total * 100 / total_tests, 1),
+            "passedTests": passed_total,
+            "failedTests": failed_total,
+            "untestedTests": untested_total,
+            "totalTests": total_tests,
+            "averageLatencyMs": average,
+            "platforms": platforms,
+        }
+    high_score = int(sum(t["score"] for t in tiers.values()) / len(HIGH_TIERS) + 0.5)
+    return {"score": high_score, "tiers": tiers}
+
+
 def health_for_source(source: dict, state) -> dict:
     """Only trust a health record whose bytes still match the current script."""
     if not isinstance(state, dict) or not isinstance(state.get("sources"), dict):
@@ -507,6 +626,10 @@ def health_for_source(source: dict, state) -> dict:
         test_date = state["testDate"]
     init_error = raw.get("initError") if isinstance(raw.get("initError"), str) else None
     score, score_parts = compute_health_score(passed, failed, platforms)
+    high = compute_high_health(raw)
+    comprehensive = None
+    if high is not None and score is not None:
+        comprehensive = int(score * STANDARD_SCORE_WEIGHT + high["score"] * HIGH_SCORE_WEIGHT + 0.5)
     return {
         "current": True,
         "status": "pass" if passed else ("fail" if failed else "untested"),
@@ -520,6 +643,8 @@ def health_for_source(source: dict, state) -> dict:
         "initError": init_error,
         "score": score,
         "scoreParts": score_parts,
+        "comprehensiveScore": comprehensive,
+        "high": high,
         "platforms": platforms,
     }
 
@@ -621,7 +746,7 @@ def render_health_block(s: dict) -> str:
         )
         if average_text:
             detail += f"（通过平台平均响应 {average_text}；≤1秒满分，≥10秒0分）"
-        detail += "。只测 128k 标准音质，不是音质排名。"
+        detail += "。这是标准 128k 档的实测分。"
         breakdown = [f"覆盖 {parts['coverage']}/85", f"速度 {parts['speed']:g}/15"]
         if average_text:
             breakdown.append(f"均 {average_text}")
@@ -631,6 +756,78 @@ def render_health_block(s: dict) -> str:
         score_parts_html = (
             f'<div class="scoreparts" title="{esc(detail)}">'
             f'{esc(" · ".join(breakdown))}</div>'
+        )
+
+    high = h.get("high")
+    comprehensive = h.get("comprehensiveScore")
+    high_html = ""
+    if comprehensive is not None and isinstance(high, dict):
+        score_badge += (
+            f'<span class="hscore comp" title="综合评分 {comprehensive}/100 = '
+            f'标准 128k 实测分 {h["score"]}×30% + 高阶实测分 {high["score"]}×70%">'
+            f'综合评分 <b>{comprehensive}</b></span>'
+        )
+        score_parts_html += (
+            f'<div class="scoreparts comp" title="综合 = 标准 128k 实测分 ×30% + 高阶实测分 ×70%">'
+            f'标准 30% + 高阶 70%</div>'
+        )
+
+    if isinstance(high, dict) and isinstance(high.get("tiers"), dict):
+        tier_items = []
+        for qid, label in HIGH_TIERS:
+            tier = high["tiers"].get(qid)
+            if not isinstance(tier, dict):
+                continue
+            mini = []
+            for pid, full, short in PLATFORMS:
+                p = (tier.get("platforms") or {}).get(pid) or {}
+                state = p.get("status") or "untested"
+                passed = p.get("passed", 0)
+                total = p.get("total", HIGH_TRACKS_PER_PLATFORM)
+                if state == "untested":
+                    cls, text = "unchecked", "—"
+                    title = f"{full}：未测（源未声明此档，或没有可用测试曲）"
+                else:
+                    cls = state
+                    text = f"{passed}/{total}"
+                    avg = p.get("averageLatencyMs")
+                    if state in ("pass", "partial") and avg is not None:
+                        text += f" · {_latency_text(avg)}"
+                    title = (
+                        f"{full}：{passed}/{total} 首通过；"
+                        f"成功平均耗时 {_latency_text(avg) or '—'}"
+                    )
+                    failed_tracks = [
+                        tr for tr in p.get("tracks", []) if tr.get("status") != "pass"
+                    ]
+                    if failed_tracks:
+                        title += "；失败：" + "；".join(
+                            f"{tr.get('name') or '曲目'}（{tr.get('error') or '失败'}）"
+                            for tr in failed_tracks
+                        )
+                mini.append(
+                    f'<span class="hp {esc(cls)}" title="{esc(title)}">'
+                    f'<b>{esc(short)}</b> {esc(text)}</span>'
+                )
+            tier_items.append(
+                '<li><div class="htier-head">'
+                f'<b>{esc(label)}</b> <code class="htier-id">{esc(qid)}</code> '
+                f'<span class="htier-score">档位 {tier["score"]} 分</span> '
+                f'<span class="htier-meta">通过 {tier["passedTests"]}/{tier["totalTests"]}'
+                f'（{tier["successRate"]:g}%）· 覆盖 {tier["coverage"]}/85 · '
+                f'速度 {tier["speed"]:g}/15 · 均 {_latency_text(tier.get("averageLatencyMs")) or "—"}</span>'
+                '</div>'
+                f'<div class="hpstats">{"".join(mini)}</div></li>'
+            )
+        high_html = (
+            '<div class="highbox">'
+            f'<div class="highline"><span>高阶实测分 <b>{high["score"]}</b>/100</span>'
+            f'<span>5 档 · 每档 5 平台 × {HIGH_TRACKS_PER_PLATFORM} 首固定曲</span></div>'
+            '<details class="hdetails highgroups"><summary>查看五档高阶实测明细</summary>'
+            f'<ul class="htiers">{"".join(tier_items)}</ul>'
+            '<p class="highnote">每档满分 100 分，高阶分是五档平均；综合评分 = 标准实测分 ×30% + 高阶分 ×70%。'
+            '未声明或未测的平台计入该档分母，不会因为没有该档而加分。</p>'
+            '</details></div>'
         )
 
     if h["current"]:
@@ -667,7 +864,7 @@ def render_health_block(s: dict) -> str:
     return (
         f'<div class="health">{head}{score_parts_html}'
         f'<div class="pstats" aria-label="五平台实测结果">{"".join(stats)}</div>'
-        f"{details_html}</div>"
+        f"{details_html}{high_html}</div>"
     )
 
 
@@ -682,9 +879,12 @@ def render_card(s: dict) -> str:
     )
     available = "1" if health["current"] and health["passedPlatforms"] > 0 else "0"
     score = "" if health.get("score") is None else str(health["score"])
+    comprehensive = (
+        "" if health.get("comprehensiveScore") is None else str(health["comprehensiveScore"])
+    )
     average_latency = (health.get("scoreParts") or {}).get("averageLatencyMs")
     latency_attr = "" if average_latency is None else str(average_latency)
-    return f'''<article class="card" data-id="{esc(s["id"])}" data-sha256="{esc(s["sha256"])}" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}" data-score="{score}" data-avg-latency="{latency_attr}">
+    return f'''<article class="card" data-id="{esc(s["id"])}" data-sha256="{esc(s["sha256"])}" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}" data-score="{score}" data-comp-score="{comprehensive}" data-avg-latency="{latency_attr}">
       <div class="card-head"><h3>{esc(s["name"])}</h3>{version}</div>
       <p class="desc" title="{esc(s["description"])}">{desc}</p>
       {render_health_block(s)}
@@ -1087,6 +1287,12 @@ def write_site(
                 "speedMax": SCORE_SPEED_MAX,
                 "speedFullMs": SCORE_SPEED_FULL_MS,
                 "speedZeroMs": SCORE_SPEED_ZERO_MS,
+                "standardWeight": STANDARD_SCORE_WEIGHT,
+                "highWeight": HIGH_SCORE_WEIGHT,
+                "highTracksPerPlatform": HIGH_TRACKS_PER_PLATFORM,
+                "highTiers": [
+                    {"id": qid, "label": label} for qid, label in HIGH_TIERS
+                ],
             },
             "summary": health_summary,
         },
@@ -1160,8 +1366,8 @@ def write_step_summary(manifest: dict) -> None:
         f"- 索引页：{manifest['siteUrl']}",
         f"- {health_line}",
         "",
-        "| 分类 | 名称 | 版本 | 实测分 | 固定链接 | QQ | 网易 | 酷狗 | 酷我 | 咪咕 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 分类 | 名称 | 版本 | 综合分 | 标准实测分 | 固定链接 | QQ | 网易 | 酷狗 | 酷我 | 咪咕 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for s in manifest["sources"]:
         name = s["name"].replace("|", "\\|")
@@ -1179,8 +1385,11 @@ def write_step_summary(manifest: dict) -> None:
             else:
                 cells.append("—")
         score_text = "—" if h.get("score") is None else str(h["score"])
+        comprehensive_text = (
+            "—" if h.get("comprehensiveScore") is None else str(h["comprehensiveScore"])
+        )
         lines.append(
-            f"| {s['category']} | {name} | {version} | {score_text} | {s['url']} | "
+            f"| {s['category']} | {name} | {version} | {comprehensive_text} | {score_text} | {s['url']} | "
             + " | ".join(cells) + " |"
         )
     with open(path, "a", encoding="utf-8") as fh:

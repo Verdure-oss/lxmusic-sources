@@ -20,7 +20,7 @@ jobs:
   health:
     name: Test source health
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -44,10 +44,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Test five platforms at 128k
+      - name: Test five platforms (128k and five high-quality tiers)
         run: node scripts/health_test.mjs --jobs health-jobs.json --state health-state.json
         env:
-          HEALTH_CONCURRENCY: "6"
+          HEALTH_CONCURRENCY: "12"
 
       - name: Upload health state
         uses: actions/upload-artifact@v7

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "quality": "128k",
   "song": {
     "name": "起风了",
@@ -197,6 +197,1164 @@
         }
       },
       "typeUrl": {}
+    }
+  },
+  "high": {
+    "qualities": [
+      "flac24bit",
+      "hires",
+      "atmos",
+      "atmos_plus",
+      "master"
+    ],
+    "platforms": {
+      "tx": [
+        {
+          "singer": "周杰伦",
+          "name": "告白气球",
+          "albumName": "周杰伦的床边故事",
+          "albumId": "003RMaRI1iFoYd",
+          "source": "tx",
+          "interval": "3:35",
+          "songId": 107192078,
+          "albumMid": "003RMaRI1iFoYd",
+          "strMediaMid": "003gbY6c0g1L4Q",
+          "songmid": "003OUlho2HcRHC",
+          "img": "https://y.gtimg.cn/music/photo_new/T002R500x500M000003RMaRI1iFoYd.jpg",
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.29MB"
+            },
+            {
+              "type": "320k",
+              "size": "8.23MB"
+            },
+            {
+              "type": "flac",
+              "size": "44.91MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "74.41MB"
+            },
+            {
+              "type": "hires",
+              "size": "74.41MB"
+            },
+            {
+              "type": "atmos",
+              "size": "59.34MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "26.89MB"
+            },
+            {
+              "type": "master",
+              "size": "139.03MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.29MB"
+            },
+            "320k": {
+              "size": "8.23MB"
+            },
+            "flac": {
+              "size": "44.91MB"
+            },
+            "flac24bit": {
+              "size": "74.41MB"
+            },
+            "hires": {
+              "size": "74.41MB"
+            },
+            "atmos": {
+              "size": "59.34MB"
+            },
+            "atmos_plus": {
+              "size": "26.89MB"
+            },
+            "master": {
+              "size": "139.03MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "周杰伦",
+          "name": "爱情废柴",
+          "albumName": "周杰伦的床边故事",
+          "albumId": "003RMaRI1iFoYd",
+          "source": "tx",
+          "interval": "4:45",
+          "songId": 107192080,
+          "albumMid": "003RMaRI1iFoYd",
+          "strMediaMid": "001bbxkX4MpESY",
+          "songmid": "000eskGX0ijIFi",
+          "img": "https://y.gtimg.cn/music/photo_new/T002R500x500M000003RMaRI1iFoYd.jpg",
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.36MB"
+            },
+            {
+              "type": "320k",
+              "size": "10.90MB"
+            },
+            {
+              "type": "flac",
+              "size": "57.69MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "95.71MB"
+            },
+            {
+              "type": "hires",
+              "size": "95.71MB"
+            },
+            {
+              "type": "atmos",
+              "size": "78.63MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "35.43MB"
+            },
+            {
+              "type": "master",
+              "size": "186.50MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.36MB"
+            },
+            "320k": {
+              "size": "10.90MB"
+            },
+            "flac": {
+              "size": "57.69MB"
+            },
+            "flac24bit": {
+              "size": "95.71MB"
+            },
+            "hires": {
+              "size": "95.71MB"
+            },
+            "atmos": {
+              "size": "78.63MB"
+            },
+            "atmos_plus": {
+              "size": "35.43MB"
+            },
+            "master": {
+              "size": "186.50MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "孙燕姿",
+          "name": "平日快乐",
+          "albumName": "孙燕姿 No.13 作品：跳舞的梵谷",
+          "albumId": "001In1pS04rvY5",
+          "source": "tx",
+          "interval": "4:46",
+          "songId": 206621757,
+          "albumMid": "001In1pS04rvY5",
+          "strMediaMid": "003VnmWx3BCj0q",
+          "songmid": "003Dijcp4XvUYZ",
+          "img": "https://y.gtimg.cn/music/photo_new/T002R500x500M000001In1pS04rvY5.jpg",
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.38MB"
+            },
+            {
+              "type": "320k",
+              "size": "10.95MB"
+            },
+            {
+              "type": "flac",
+              "size": "56.51MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "99.44MB"
+            },
+            {
+              "type": "hires",
+              "size": "99.44MB"
+            },
+            {
+              "type": "atmos",
+              "size": "72.97MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "35.04MB"
+            },
+            {
+              "type": "master",
+              "size": "195.50MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.38MB"
+            },
+            "320k": {
+              "size": "10.95MB"
+            },
+            "flac": {
+              "size": "56.51MB"
+            },
+            "flac24bit": {
+              "size": "99.44MB"
+            },
+            "hires": {
+              "size": "99.44MB"
+            },
+            "atmos": {
+              "size": "72.97MB"
+            },
+            "atmos_plus": {
+              "size": "35.04MB"
+            },
+            "master": {
+              "size": "195.50MB"
+            }
+          },
+          "typeUrl": {}
+        }
+      ],
+      "wy": [
+        {
+          "singer": "王菲",
+          "name": "世界赠予我的",
+          "albumName": "世界赠予我的",
+          "albumId": 260392229,
+          "source": "wy",
+          "interval": "4:04",
+          "songmid": 2668124242,
+          "img": "https://p2.music.126.net/jKutIHhQ2lNADGNm4bePTg==/109951170413164832.jpg",
+          "lrc": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.73MB"
+            },
+            {
+              "type": "320k",
+              "size": "9.32MB"
+            },
+            {
+              "type": "flac",
+              "size": "20.21MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "69.31MB"
+            },
+            {
+              "type": "hires",
+              "size": "69.31MB"
+            },
+            {
+              "type": "atmos",
+              "size": "69.31MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "69.31MB"
+            },
+            {
+              "type": "master",
+              "size": "69.31MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.73MB"
+            },
+            "320k": {
+              "size": "9.32MB"
+            },
+            "flac": {
+              "size": "20.21MB"
+            },
+            "flac24bit": {
+              "size": "69.31MB"
+            },
+            "hires": {
+              "size": "69.31MB"
+            },
+            "atmos": {
+              "size": "69.31MB"
+            },
+            "atmos_plus": {
+              "size": "69.31MB"
+            },
+            "master": {
+              "size": "69.31MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "王菲",
+          "name": "季候风",
+          "albumName": "执迷不悔 (Remastered 2019)",
+          "albumId": 29787,
+          "source": "wy",
+          "interval": "4:37",
+          "songmid": 300591,
+          "img": "https://p2.music.126.net/iEMrtjnaZd3tNtpEbx6NgQ==/109951172414870988.jpg",
+          "lrc": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.24MB"
+            },
+            {
+              "type": "320k",
+              "size": "10.59MB"
+            },
+            {
+              "type": "flac",
+              "size": "28.53MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "87.50MB"
+            },
+            {
+              "type": "hires",
+              "size": "87.50MB"
+            },
+            {
+              "type": "atmos",
+              "size": "87.50MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "87.50MB"
+            },
+            {
+              "type": "master",
+              "size": "87.50MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.24MB"
+            },
+            "320k": {
+              "size": "10.59MB"
+            },
+            "flac": {
+              "size": "28.53MB"
+            },
+            "flac24bit": {
+              "size": "87.50MB"
+            },
+            "hires": {
+              "size": "87.50MB"
+            },
+            "atmos": {
+              "size": "87.50MB"
+            },
+            "atmos_plus": {
+              "size": "87.50MB"
+            },
+            "master": {
+              "size": "87.50MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "陈奕迅、王菲",
+          "name": "因为爱情",
+          "albumName": "Stranger Under My Skin",
+          "albumId": 6355,
+          "source": "wy",
+          "interval": "3:38",
+          "songmid": 64317,
+          "img": "https://p2.music.126.net/9-PMVvRGgYw4uZYwteDkiQ==/109951171301957274.jpg",
+          "lrc": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.33MB"
+            },
+            {
+              "type": "320k",
+              "size": "8.33MB"
+            },
+            {
+              "type": "flac",
+              "size": "18.95MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "63.26MB"
+            },
+            {
+              "type": "hires",
+              "size": "63.26MB"
+            },
+            {
+              "type": "atmos",
+              "size": "63.26MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "63.26MB"
+            },
+            {
+              "type": "master",
+              "size": "63.26MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.33MB"
+            },
+            "320k": {
+              "size": "8.33MB"
+            },
+            "flac": {
+              "size": "18.95MB"
+            },
+            "flac24bit": {
+              "size": "63.26MB"
+            },
+            "hires": {
+              "size": "63.26MB"
+            },
+            "atmos": {
+              "size": "63.26MB"
+            },
+            "atmos_plus": {
+              "size": "63.26MB"
+            },
+            "master": {
+              "size": "63.26MB"
+            }
+          },
+          "typeUrl": {}
+        }
+      ],
+      "kg": [
+        {
+          "singer": "周杰伦",
+          "name": "告白气球",
+          "albumName": "周杰伦的床边故事",
+          "albumId": "1645030",
+          "songmid": 301293698,
+          "albumAudioId": "39612569",
+          "source": "kg",
+          "interval": "3:35",
+          "_interval": 215,
+          "img": null,
+          "lrc": null,
+          "otherSource": null,
+          "hash": "688857974673645CE89EDA26A36DB19D",
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.29MB",
+              "hash": "688857974673645CE89EDA26A36DB19D"
+            },
+            {
+              "type": "320k",
+              "size": "8.23MB",
+              "hash": "646035C6C56D18A4C7785F6008BD4820"
+            },
+            {
+              "type": "flac",
+              "size": "25.16MB",
+              "hash": "3206E5C3880F5E0E47FCD8671449A9D2"
+            },
+            {
+              "type": "flac24bit",
+              "size": "74.41MB",
+              "hash": "589BB1B46E1C63BC95CFDC6B2F34B087"
+            },
+            {
+              "type": "hires",
+              "size": "74.41MB"
+            },
+            {
+              "type": "atmos",
+              "size": "74.41MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "74.41MB"
+            },
+            {
+              "type": "master",
+              "size": "74.41MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.29MB",
+              "hash": "688857974673645CE89EDA26A36DB19D"
+            },
+            "320k": {
+              "size": "8.23MB",
+              "hash": "646035C6C56D18A4C7785F6008BD4820"
+            },
+            "flac": {
+              "size": "25.16MB",
+              "hash": "3206E5C3880F5E0E47FCD8671449A9D2"
+            },
+            "flac24bit": {
+              "size": "74.41MB",
+              "hash": "589BB1B46E1C63BC95CFDC6B2F34B087"
+            },
+            "hires": {
+              "size": "74.41MB"
+            },
+            "atmos": {
+              "size": "74.41MB"
+            },
+            "atmos_plus": {
+              "size": "74.41MB"
+            },
+            "master": {
+              "size": "74.41MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "BEYOND",
+          "name": "海阔天空",
+          "albumName": "乐与怒",
+          "albumId": "973001",
+          "songmid": 3261014,
+          "albumAudioId": "32155307",
+          "source": "kg",
+          "interval": "5:24",
+          "_interval": 324,
+          "img": null,
+          "lrc": null,
+          "otherSource": null,
+          "hash": "C41E80A18D1448FA47086372999C7F43",
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.96MB",
+              "hash": "C41E80A18D1448FA47086372999C7F43"
+            },
+            {
+              "type": "320k",
+              "size": "12.65MB",
+              "hash": "0D04734E75820BEAE8AA202E758931DB"
+            },
+            {
+              "type": "flac",
+              "size": "31.36MB",
+              "hash": "EF79AF82F05AA5242AB2AAA22CA7DE78"
+            },
+            {
+              "type": "flac24bit",
+              "size": "32.28MB",
+              "hash": "183A319BE152A9F9F57E2DDA1AA6EF56"
+            },
+            {
+              "type": "hires",
+              "size": "32.28MB"
+            },
+            {
+              "type": "atmos",
+              "size": "32.28MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "32.28MB"
+            },
+            {
+              "type": "master",
+              "size": "32.28MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.96MB",
+              "hash": "C41E80A18D1448FA47086372999C7F43"
+            },
+            "320k": {
+              "size": "12.65MB",
+              "hash": "0D04734E75820BEAE8AA202E758931DB"
+            },
+            "flac": {
+              "size": "31.36MB",
+              "hash": "EF79AF82F05AA5242AB2AAA22CA7DE78"
+            },
+            "flac24bit": {
+              "size": "32.28MB",
+              "hash": "183A319BE152A9F9F57E2DDA1AA6EF56"
+            },
+            "hires": {
+              "size": "32.28MB"
+            },
+            "atmos": {
+              "size": "32.28MB"
+            },
+            "atmos_plus": {
+              "size": "32.28MB"
+            },
+            "master": {
+              "size": "32.28MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "周杰伦",
+          "name": "晴天",
+          "albumName": "叶惠美",
+          "albumId": "966846",
+          "songmid": 20505418,
+          "albumAudioId": "32100650",
+          "source": "kg",
+          "interval": "4:29",
+          "_interval": 269,
+          "img": null,
+          "lrc": null,
+          "otherSource": null,
+          "hash": "B3A52A7A958BF0AED0EBFBA2E9A818B7",
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.12MB",
+              "hash": "B3A52A7A958BF0AED0EBFBA2E9A818B7"
+            },
+            {
+              "type": "320k",
+              "size": "10.29MB",
+              "hash": "1B56126A8A03924F1DD066259C095CBC"
+            },
+            {
+              "type": "flac",
+              "size": "30.17MB",
+              "hash": "0A69169202DE95AAF24A9944CCF0730D"
+            },
+            {
+              "type": "flac24bit",
+              "size": "52.83MB",
+              "hash": "D667BC5EE93F201126697CB3BA745009"
+            },
+            {
+              "type": "hires",
+              "size": "52.83MB"
+            },
+            {
+              "type": "atmos",
+              "size": "52.83MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "52.83MB"
+            },
+            {
+              "type": "master",
+              "size": "52.83MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.12MB",
+              "hash": "B3A52A7A958BF0AED0EBFBA2E9A818B7"
+            },
+            "320k": {
+              "size": "10.29MB",
+              "hash": "1B56126A8A03924F1DD066259C095CBC"
+            },
+            "flac": {
+              "size": "30.17MB",
+              "hash": "0A69169202DE95AAF24A9944CCF0730D"
+            },
+            "flac24bit": {
+              "size": "52.83MB",
+              "hash": "D667BC5EE93F201126697CB3BA745009"
+            },
+            "hires": {
+              "size": "52.83MB"
+            },
+            "atmos": {
+              "size": "52.83MB"
+            },
+            "atmos_plus": {
+              "size": "52.83MB"
+            },
+            "master": {
+              "size": "52.83MB"
+            }
+          },
+          "typeUrl": {}
+        }
+      ],
+      "kw": [
+        {
+          "name": "世界赠予我的",
+          "singer": "王菲",
+          "source": "kw",
+          "songmid": "452792892",
+          "albumId": "63834628",
+          "interval": "4:04",
+          "albumName": "世界赠予我的",
+          "lrc": null,
+          "img": null,
+          "otherSource": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.73MB"
+            },
+            {
+              "type": "320k",
+              "size": "9.32MB"
+            },
+            {
+              "type": "flac",
+              "size": "42.14MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "68.79MB"
+            },
+            {
+              "type": "hires",
+              "size": "68.79MB"
+            },
+            {
+              "type": "atmos",
+              "size": "49.02MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "28.11MB"
+            },
+            {
+              "type": "master",
+              "size": "140.04MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.73MB"
+            },
+            "320k": {
+              "size": "9.32MB"
+            },
+            "flac": {
+              "size": "42.14MB"
+            },
+            "flac24bit": {
+              "size": "68.79MB"
+            },
+            "hires": {
+              "size": "68.79MB"
+            },
+            "atmos": {
+              "size": "49.02MB"
+            },
+            "atmos_plus": {
+              "size": "28.11MB"
+            },
+            "master": {
+              "size": "140.04MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "name": "起风了",
+          "singer": "买辣椒也用券",
+          "source": "kw",
+          "songmid": "82239887",
+          "albumId": "7069971",
+          "interval": "5:25",
+          "albumName": "起风了",
+          "lrc": null,
+          "img": null,
+          "otherSource": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.97MB"
+            },
+            {
+              "type": "320k",
+              "size": "12.43MB"
+            },
+            {
+              "type": "flac",
+              "size": "69.86MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "109.12MB"
+            },
+            {
+              "type": "hires",
+              "size": "109.12MB"
+            },
+            {
+              "type": "atmos",
+              "size": "96.25MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "77.51MB"
+            },
+            {
+              "type": "master",
+              "size": "228.91MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.97MB"
+            },
+            "320k": {
+              "size": "12.43MB"
+            },
+            "flac": {
+              "size": "69.86MB"
+            },
+            "flac24bit": {
+              "size": "109.12MB"
+            },
+            "hires": {
+              "size": "109.12MB"
+            },
+            "atmos": {
+              "size": "96.25MB"
+            },
+            "atmos_plus": {
+              "size": "77.51MB"
+            },
+            "master": {
+              "size": "228.91MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "name": "如愿",
+          "singer": "王菲",
+          "source": "kw",
+          "songmid": "193290598",
+          "albumId": "23285874",
+          "interval": "4:25",
+          "albumName": "如愿",
+          "lrc": null,
+          "img": null,
+          "otherSource": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "4.05MB"
+            },
+            {
+              "type": "320k",
+              "size": "10.13MB"
+            },
+            {
+              "type": "flac",
+              "size": "48.31MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "48.31MB"
+            },
+            {
+              "type": "hires",
+              "size": "48.31MB"
+            },
+            {
+              "type": "atmos",
+              "size": "58.69MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "31.24MB"
+            },
+            {
+              "type": "master",
+              "size": "150.65MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "4.05MB"
+            },
+            "320k": {
+              "size": "10.13MB"
+            },
+            "flac": {
+              "size": "48.31MB"
+            },
+            "flac24bit": {
+              "size": "48.31MB"
+            },
+            "hires": {
+              "size": "48.31MB"
+            },
+            "atmos": {
+              "size": "58.69MB"
+            },
+            "atmos_plus": {
+              "size": "31.24MB"
+            },
+            "master": {
+              "size": "150.65MB"
+            }
+          },
+          "typeUrl": {}
+        }
+      ],
+      "mg": [
+        {
+          "singer": "周杰伦",
+          "name": "告白气球",
+          "albumName": "周杰伦的床边故事",
+          "albumId": "1003767159",
+          "songmid": "1004202180",
+          "copyrightId": "60054704037",
+          "source": "mg",
+          "interval": "3:35",
+          "img": null,
+          "lrc": null,
+          "lrcUrl": null,
+          "mrcUrl": null,
+          "trcUrl": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.28MB"
+            },
+            {
+              "type": "320k",
+              "size": "8.21MB"
+            },
+            {
+              "type": "flac",
+              "size": "23.91MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "44.62MB"
+            },
+            {
+              "type": "hires",
+              "size": "44.62MB"
+            },
+            {
+              "type": "atmos",
+              "size": "44.62MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "44.62MB"
+            },
+            {
+              "type": "master",
+              "size": "44.62MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.28MB"
+            },
+            "320k": {
+              "size": "8.21MB"
+            },
+            "flac": {
+              "size": "23.91MB"
+            },
+            "flac24bit": {
+              "size": "44.62MB"
+            },
+            "hires": {
+              "size": "44.62MB"
+            },
+            "atmos": {
+              "size": "44.62MB"
+            },
+            "atmos_plus": {
+              "size": "44.62MB"
+            },
+            "master": {
+              "size": "44.62MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "Beyond",
+          "name": "海阔天空",
+          "albumName": "Beyond 24K Mastersonic Compilation",
+          "albumId": "1133556323",
+          "songmid": "1135162566",
+          "copyrightId": "6005751YL8P",
+          "source": "mg",
+          "interval": "3:59",
+          "img": null,
+          "lrc": null,
+          "lrcUrl": null,
+          "mrcUrl": null,
+          "trcUrl": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.66MB"
+            },
+            {
+              "type": "320k",
+              "size": "9.14MB"
+            },
+            {
+              "type": "flac",
+              "size": "22.87MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "42.93MB"
+            },
+            {
+              "type": "hires",
+              "size": "42.93MB"
+            },
+            {
+              "type": "atmos",
+              "size": "42.93MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "42.93MB"
+            },
+            {
+              "type": "master",
+              "size": "42.93MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.66MB"
+            },
+            "320k": {
+              "size": "9.14MB"
+            },
+            "flac": {
+              "size": "22.87MB"
+            },
+            "flac24bit": {
+              "size": "42.93MB"
+            },
+            "hires": {
+              "size": "42.93MB"
+            },
+            "atmos": {
+              "size": "42.93MB"
+            },
+            "atmos_plus": {
+              "size": "42.93MB"
+            },
+            "master": {
+              "size": "42.93MB"
+            }
+          },
+          "typeUrl": {}
+        },
+        {
+          "singer": "周杰伦",
+          "name": "晴天(Live)",
+          "albumName": "周杰伦地表最强世界巡回演唱会",
+          "albumId": "1125329686",
+          "songmid": "1125329711",
+          "copyrightId": "60054704101",
+          "source": "mg",
+          "interval": "4:09",
+          "img": null,
+          "lrc": null,
+          "lrcUrl": null,
+          "mrcUrl": null,
+          "trcUrl": null,
+          "types": [
+            {
+              "type": "128k",
+              "size": "3.81MB"
+            },
+            {
+              "type": "320k",
+              "size": "9.53MB"
+            },
+            {
+              "type": "flac",
+              "size": "29.07MB"
+            },
+            {
+              "type": "flac24bit",
+              "size": "51.94MB"
+            },
+            {
+              "type": "hires",
+              "size": "51.94MB"
+            },
+            {
+              "type": "atmos",
+              "size": "51.94MB"
+            },
+            {
+              "type": "atmos_plus",
+              "size": "51.94MB"
+            },
+            {
+              "type": "master",
+              "size": "51.94MB"
+            }
+          ],
+          "_types": {
+            "128k": {
+              "size": "3.81MB"
+            },
+            "320k": {
+              "size": "9.53MB"
+            },
+            "flac": {
+              "size": "29.07MB"
+            },
+            "flac24bit": {
+              "size": "51.94MB"
+            },
+            "hires": {
+              "size": "51.94MB"
+            },
+            "atmos": {
+              "size": "51.94MB"
+            },
+            "atmos_plus": {
+              "size": "51.94MB"
+            },
+            "master": {
+              "size": "51.94MB"
+            }
+          },
+          "typeUrl": {}
+        }
+      ]
     }
   }
 }

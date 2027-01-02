@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Run every LX Music source in an isolated, browser-like VM and check whether
- * its 128k musicUrl can actually be read for the same five-platform fixture.
+ * its musicUrl can actually be read for the standard 128k fixture and the five
+ * high-quality tiers (three fixed tracks per platform).
  *
  * This is deliberately dependency-free: the workflow only needs Node.js.
  */
@@ -26,9 +27,11 @@ const PLATFORMS = [
 ];
 const PLATFORM_IDS = PLATFORMS.map((p) => p.id);
 const PLATFORM_SET = new Set(PLATFORM_IDS);
-const SOURCE_QUALITY = ["128k", "320k", "flac", "flac24bit"];
+const SOURCE_QUALITY = ["128k", "320k", "flac", "flac24bit", "hires", "atmos", "atmos_plus", "master"];
 const SOURCE_ACTION = ["musicUrl"];
 const QUALITY = "128k";
+const HIGH_QUALITIES = ["flac24bit", "hires", "atmos", "atmos_plus", "master"];
+const HIGH_TRACK_COUNT = 3;
 
 const TIMEOUTS = {
   evaluate: envMs("HEALTH_EVAL_TIMEOUT_MS", 5000),
@@ -516,6 +519,7 @@ async function runSource(job, previous, fixture, nowIso, today) {
   let initError = null;
   let results = {};
   let initedPayload = null;
+  let high = null;
 
   try {
     harness = createHarness(job.name || job.id);
@@ -586,6 +590,59 @@ async function runSource(job, previous, fixture, nowIso, today) {
             status: "fail",
             latencyMs: Math.max(1, Math.round(performance.now() - start)),
             error: reasonOf(err),
+          };
+        }
+      }
+
+      // Strict quality pass: for each declared high-quality tier, try three
+      // fixed platform-specific tracks. A tier is only credited when the URL
+      // is returned and the audio bytes are readable, just like 128k above.
+      high = { tiers: {} };
+      for (const tier of HIGH_QUALITIES) high.tiers[tier] = { byPlatform: {} };
+      for (const platform of PLATFORMS) {
+        const definition = definitions[platform.id];
+        const tracks = (fixture.high?.platforms?.[platform.id] || []).slice(0, HIGH_TRACK_COUNT);
+        for (const tier of HIGH_QUALITIES) {
+          const out = high.tiers[tier].byPlatform;
+          if (!definition || !definition.actions.includes("musicUrl") || !definition.qualitys.includes(tier) || tracks.length === 0) {
+            out[platform.id] = { status: "untested", passed: 0, failed: 0, total: HIGH_TRACK_COUNT, latencySumMs: 0, tracks: [] };
+            continue;
+          }
+          let passed = 0;
+          let failed = 0;
+          let latencySumMs = 0;
+          const trackResults = [];
+          for (const track of tracks) {
+            const start = performance.now();
+            try {
+              if (typeof harness.requestHandler !== "function") throw new Error("未注册 request 处理器");
+              const returned = harness.requestHandler.call(harness.sandbox, {
+                source: platform.id,
+                action: "musicUrl",
+                info: { type: tier, musicInfo: structuredClone(track) },
+              });
+              const response = await withTimeout(Promise.resolve(returned), TIMEOUTS.request, "请求");
+              if (typeof response !== "string") throw new Error("未返回链接");
+              if (response.length === 0) throw new Error("返回空链接");
+              if (response.length > 2048) throw new Error("链接超过 2048 字符");
+              if (!/^https?:/.test(response)) throw new Error("链接不是 http(s) URL");
+              await verifyAudio(response);
+              const latencyMs = Math.max(1, Math.round(performance.now() - start));
+              passed++;
+              latencySumMs += latencyMs;
+              trackResults.push({ name: track.name || "", status: "pass", latencyMs });
+            } catch (err) {
+              failed++;
+              trackResults.push({ name: track.name || "", status: "fail", latencyMs: Math.max(1, Math.round(performance.now() - start)), error: reasonOf(err) });
+            }
+          }
+          out[platform.id] = {
+            status: passed === tracks.length ? "pass" : (passed > 0 ? "partial" : "fail"),
+            passed,
+            failed,
+            total: tracks.length,
+            latencySumMs,
+            tracks: trackResults,
           };
         }
       }
@@ -662,6 +719,7 @@ async function runSource(job, previous, fixture, nowIso, today) {
     suspectedDead: consecutiveFailures >= 2,
     initError: initError ? sanitizeMessage(initError) : null,
     platforms,
+    high,
   };
 }
 
@@ -702,7 +760,7 @@ async function main() {
   if (fs.existsSync(args.state)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(args.state, "utf8"));
-      if (parsed?.version === 1 && parsed.sources && typeof parsed.sources === "object") previous = parsed;
+      if ((parsed?.version === 1 || parsed?.version === 2) && parsed.sources && typeof parsed.sources === "object") previous = parsed;
     } catch (err) {
       debug("ignoring unreadable previous state:", err);
     }
@@ -748,10 +806,11 @@ async function main() {
   }
 
   const state = {
-    version: 1,
+    version: 2,
     testedAt: nowIso,
     testDate: today,
     quality: QUALITY,
+    highQualities: HIGH_QUALITIES,
     fixture: fixture.song,
     platforms: PLATFORMS,
     summary,
