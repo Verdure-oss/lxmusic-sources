@@ -89,6 +89,20 @@ main { padding-top: 28px; padding-bottom: 46px; }
 .notes p { margin: 0; padding: 0 16px 14px; }
 .toolbar { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .toolbar h2 { margin: 0 0 9px; font-size: 16px; }
+.toolbar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 9px; }
+.toolbar-head h2 { margin: 0; }
+.refresh-btn {
+  padding: 5px 12px; border: 1px solid var(--accent); border-radius: 999px;
+  background: var(--panel); color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.refresh-btn:hover:not(:disabled) { background: var(--accent-soft); }
+.refresh-btn:disabled { opacity: .6; cursor: wait; }
+.refresh-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.refresh-status { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.refresh-status:empty { display: none; }
+.refresh-status[data-tone="ok"] { color: var(--accent); }
+.refresh-status[data-tone="warn"] { color: var(--warn); }
+.refresh-status[data-tone="error"] { color: var(--danger); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter {
   padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px;
@@ -195,7 +209,7 @@ footer p { margin: 5px 0; }
       <li><b>{{SOURCE_COUNT}}</b> 个音源</li>
       <li><b>{{YOUZHI_COUNT}}</b> 个优质</li>
       <li>每 24 小时自动同步</li>
-      <li>实测：<b>{{HEALTH_TESTED}}</b></li>
+      <li>实测：<b id="health-tested">{{HEALTH_TESTED}}</b></li>
     </ul>
     <label class="search">
       <span>搜索音源</span>
@@ -215,7 +229,11 @@ footer p { margin: 5px 0; }
     {{NOTES_BLOCK}}
   </section>
   <section class="toolbar" aria-labelledby="filters-title">
-    <h2 id="filters-title">按实测结果筛选</h2>
+    <div class="toolbar-head">
+      <h2 id="filters-title">按实测结果筛选</h2>
+      <button class="refresh-btn" id="refresh-health" type="button" title="只更新实测结果，不刷新整个页面">↻ 刷新实测</button>
+    </div>
+    <p class="refresh-status" id="refresh-status" role="status" aria-live="polite"></p>
     <div class="filters" id="filters" role="group" aria-label="按平台筛选音源">
       {{FILTERS}}
     </div>
@@ -250,6 +268,9 @@ footer p { margin: 5px 0; }
   var scoreGroup = document.getElementById("score-group");
   var scoreCards = document.getElementById("score-cards");
   var sortButtons = Array.prototype.slice.call(document.querySelectorAll("#sortbar .sortbtn"));
+  var healthTested = document.getElementById("health-tested");
+  var refreshButton = document.getElementById("refresh-health");
+  var refreshStatus = document.getElementById("refresh-status");
   var originalParents = new Map();
   var sortMode = "default";
   cards.forEach(function (card, index) {
@@ -312,6 +333,93 @@ footer p { margin: 5px 0; }
     shown.textContent = visible + " / " + total + " 个音源";
     empty.hidden = visible !== 0;
   }
+  function setRefreshStatus(message, tone) {
+    if (!refreshStatus) return;
+    refreshStatus.textContent = message || "";
+    if (tone) refreshStatus.setAttribute("data-tone", tone);
+    else refreshStatus.removeAttribute("data-tone");
+  }
+  function sourceKeysFromPage(root) {
+    var pageCards = Array.prototype.slice.call(root.querySelectorAll(".card"));
+    if (pageCards.length && pageCards[0].getAttribute("data-orig-index") !== null) {
+      pageCards.sort(function (a, b) {
+        return Number(a.getAttribute("data-orig-index")) - Number(b.getAttribute("data-orig-index"));
+      });
+    }
+    return pageCards.map(function (card) {
+      return card.getAttribute("data-id") + "|" + card.getAttribute("data-sha256");
+    }).join("\n");
+  }
+  function refreshHealth() {
+    if (!refreshButton || refreshButton.disabled) return;
+    if (!window.fetch || !window.DOMParser) {
+      setRefreshStatus("当前浏览器不支持无刷新更新，请重新载入页面。", "warn");
+      return;
+    }
+    refreshButton.disabled = true;
+    refreshButton.textContent = "刷新中…";
+    setRefreshStatus("正在获取最新实测结果…", null);
+    var url = new URL(window.location.href);
+    url.hash = "";
+    url.searchParams.set("_refresh", String(Date.now()));
+    fetch(url.href, { cache: "no-store" }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.text();
+    }).then(function (html) {
+      var freshDoc = new DOMParser().parseFromString(html, "text/html");
+      if (!freshDoc.querySelector(".card") || !freshDoc.querySelector(".health") || !freshDoc.getElementById("health-tested")) {
+        throw new Error("invalid page");
+      }
+      if (sourceKeysFromPage(document) !== sourceKeysFromPage(freshDoc)) {
+        setRefreshStatus("音源清单或版本有更新，请重新载入页面查看新版音源和实测结果。", "warn");
+        return;
+      }
+      var freshById = new Map();
+      Array.prototype.forEach.call(freshDoc.querySelectorAll(".card"), function (card) {
+        freshById.set(card.getAttribute("data-id"), card);
+      });
+      var changed = false;
+      cards.forEach(function (card) {
+        var fresh = freshById.get(card.getAttribute("data-id"));
+        if (!fresh) return;
+        ["data-platforms", "data-available", "data-score", "data-avg-latency"].forEach(function (name) {
+          var value = fresh.getAttribute(name) || "";
+          if (card.getAttribute(name) !== value) {
+            card.setAttribute(name, value);
+            changed = true;
+          }
+        });
+        var health = card.querySelector(".health");
+        var freshHealth = fresh.querySelector(".health");
+        if (health && freshHealth && health.innerHTML !== freshHealth.innerHTML) {
+          health.innerHTML = freshHealth.innerHTML;
+          changed = true;
+        }
+      });
+      var freshTested = freshDoc.getElementById("health-tested").textContent;
+      if (healthTested && healthTested.textContent !== freshTested) {
+        healthTested.textContent = freshTested;
+        changed = true;
+      }
+      filterButtons.forEach(function (button) {
+        var filter = button.getAttribute("data-filter");
+        var freshCount = freshDoc.querySelector('#filters .filter[data-filter="' + filter + '"] .fcount');
+        var currentCount = button.querySelector(".fcount");
+        if (freshCount && currentCount && currentCount.textContent !== freshCount.textContent) {
+          currentCount.textContent = freshCount.textContent;
+          changed = true;
+        }
+      });
+      applySort();
+      applyFilter();
+      setRefreshStatus(changed ? "已更新到最新实测结果。" : "已是最新实测结果。", changed ? "ok" : null);
+    }).catch(function (error) {
+      setRefreshStatus("刷新失败，请稍后再试，当前页面未作改动。", "error");
+    }).then(function () {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "↻ 刷新实测";
+    });
+  }
   if (input) {
     input.addEventListener("input", applyFilter);
   }
@@ -342,6 +450,7 @@ footer p { margin: 5px 0; }
       applyFilter();
     });
   }
+  if (refreshButton) refreshButton.addEventListener("click", refreshHealth);
   document.addEventListener("click", function (event) {
     var btn = event.target.closest ? event.target.closest(".copy") : null;
     if (!btn) return;

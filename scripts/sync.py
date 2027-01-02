@@ -684,7 +684,7 @@ def render_card(s: dict) -> str:
     score = "" if health.get("score") is None else str(health["score"])
     average_latency = (health.get("scoreParts") or {}).get("averageLatencyMs")
     latency_attr = "" if average_latency is None else str(average_latency)
-    return f'''<article class="card" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}" data-score="{score}" data-avg-latency="{latency_attr}">
+    return f'''<article class="card" data-id="{esc(s["id"])}" data-sha256="{esc(s["sha256"])}" data-search="{esc(search)}" data-platforms="{pass_platforms}" data-available="{available}" data-score="{score}" data-avg-latency="{latency_attr}">
       <div class="card-head"><h3>{esc(s["name"])}</h3>{version}</div>
       <p class="desc" title="{esc(s["description"])}">{desc}</p>
       {render_health_block(s)}

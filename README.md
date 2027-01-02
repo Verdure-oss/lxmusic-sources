@@ -16,6 +16,8 @@
 
 如果播放器没有刷新已导入的脚本，重新在线导入同一条链接即可。
 
+首页的「刷新实测」按钮会在不刷新整个页面的情况下重新获取最新实测结果，并更新各平台徽标、实测分、筛选计数和排序；搜索、当前平台筛选和排序选择会保留。若音源清单或脚本版本本身有变化，按钮会提示重新载入页面。
+
 ## 实测徽标怎么读
 
 工作流每次同步后自动测一次。测试口径固定：
@@ -80,7 +82,7 @@ node scripts/health_test.mjs --jobs health-jobs.json --state health-state.json -
 - `scripts/sync.py`：拉取上游 Release、分配稳定 id、生成页面/清单/待测任务。
 - `scripts/health_test.mjs`：按 LX `musicUrl` 协议在沙箱内测试五平台并累计失败天数。
 - `scripts/health_fixtures.json`：五平台测试歌曲的 `musicInfo`。
-- `scripts/page_template.html`：索引页模板（搜索、实测分、实测徽标、平台筛选与排序）。
+- `scripts/page_template.html`：索引页模板（搜索、实测分、实测徽标、平台筛选、排序与不刷新页面的实测结果刷新）。
 - `scripts/changelog_template.html`：更新日志页模板；`changelog.html` 与 `releases.json` 是同步时生成的产物。
 - `sync-state.json`：最近一次成功同步的上游版本指纹。
 - `health-state.json`：由 Actions 维护的实测状态，按源脚本 SHA-256 绑定。
