@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "testedAt": "2027-01-01T12:36:57.082Z",
-  "testDate": "2027-01-01",
+  "testedAt": "2027-01-02T03:26:00.897Z",
+  "testDate": "2027-01-02",
   "quality": "128k",
   "fixture": {
     "name": "起风了",
@@ -33,14 +33,14 @@
   ],
   "summary": {
     "total": 27,
-    "withAnyPass": 23,
+    "withAnyPass": 22,
     "suspectedDead": 3,
     "byPlatform": {
       "tx": {
-        "pass": 7,
-        "fail": 19,
+        "pass": 8,
+        "fail": 18,
         "untested": 1,
-        "suspected": 14
+        "suspected": 18
       },
       "wy": {
         "pass": 18,
@@ -49,14 +49,14 @@
         "suspected": 8
       },
       "kg": {
-        "pass": 18,
-        "fail": 7,
+        "pass": 2,
+        "fail": 23,
         "untested": 2,
         "suspected": 7
       },
       "kw": {
-        "pass": 12,
-        "fail": 15,
+        "pass": 11,
+        "fail": 16,
         "untested": 0,
         "suspected": 13
       },
@@ -64,15 +64,15 @@
         "pass": 15,
         "fail": 9,
         "untested": 3,
-        "suspected": 9
+        "suspected": 8
       }
     }
   },
   "sources": {
     "1951554906": {
       "sha256": "f5d589c4ebe583800b25fe12e35dfd4f807f1758bfbea83054df4b9a4f95aa29",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 12448,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 7871,
       "passedPlatforms": 1,
       "failedPlatforms": 3,
       "untestedPlatforms": 1,
@@ -83,29 +83,29 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 2381,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "当前歌曲未找到可播链接：qq-lzm:128k: HTTP 401；wwwweb:tx:128k: HTTP 403；same-song:wwwweb:128k: 网络请求失败；same-song:kuwo-direct:128k: 网络请求失败；qq-dedicated: 返回的不是音频"
+          "latencyMs": 3002,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 5442,
+          "latencyMs": 3226,
           "consecutiveFailures": 0
         },
         "kg": {
           "status": "fail",
-          "latencyMs": 4094,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "latencyMs": 1024,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "当前歌曲未找到可播链接：wwwweb:kg:128k: HTTP 403；kg-mobile:128k: 酷狗 playInfo 没有返回播放地址；kg-webapi:128k: 酷狗接口没有返回播放地址；same-song:wwwweb:128k: 没有找到歌名、歌手和版本一致的备用歌曲；same-song:kuw…"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 530,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "当前歌曲未找到可播链接：wwwweb:kw:128k: HTTP 403；kuwo-direct:128k: 网络请求失败"
+          "latencyMs": 618,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "当前歌曲未找到可播链接：wwwweb:kw:128k: HTTP 403；kuwo-direct:128k: 该接口无可用歌曲"
         },
         "mg": {
           "status": "untested"
@@ -114,49 +114,8 @@
     },
     "534143029b": {
       "sha256": "aa7c3116b96b62531078526e574a949cc11171fcd4cbc721a9de6a48a1bacc1f",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 50106,
-      "passedPlatforms": 4,
-      "failedPlatforms": 1,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "fail",
-          "latencyMs": 13321,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "kw oiapi failed: ±img=<url> 歌名：起风了 (旧版)-原曲：《ヤキモチ》—高桥优 歌手：买辣椒也用券 音乐链接：<url>"
-        },
-        "wy": {
-          "status": "pass",
-          "latencyMs": 1556,
-          "consecutiveFailures": 0
-        },
-        "kg": {
-          "status": "pass",
-          "latencyMs": 9224,
-          "consecutiveFailures": 0
-        },
-        "kw": {
-          "status": "pass",
-          "latencyMs": 16568,
-          "consecutiveFailures": 0
-        },
-        "mg": {
-          "status": "pass",
-          "latencyMs": 9313,
-          "consecutiveFailures": 0
-        }
-      }
-    },
-    "1866180c27": {
-      "sha256": "32ff5f7b44c1d7d038cb548cb6fac0349befb538bdae26fb658684115e823427",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 30733,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 22881,
       "passedPlatforms": 3,
       "failedPlatforms": 2,
       "untestedPlatforms": 0,
@@ -167,78 +126,39 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 18290,
+          "latencyMs": 7840,
           "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "lastFailureDate": "2027-01-02",
+          "error": "kw oiapi failed: ±img=<url> 歌名：起风了 (旧版)-原曲：《ヤキモチ》—高桥优 歌手：买辣椒也用券 音乐链接：<url>"
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 4177,
+          "latencyMs": 3872,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 7066,
-          "consecutiveFailures": 0
-        },
-        "kw": {
           "status": "fail",
-          "latencyMs": 570,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "网络请求失败"
-        },
-        "mg": {
-          "status": "pass",
-          "latencyMs": 628,
-          "consecutiveFailures": 0
-        }
-      }
-    },
-    "6df0707991": {
-      "sha256": "2e519b936eb7c89902af88502a584018d682140b8529c0b7b90479e126f1c5be",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 17947,
-      "passedPlatforms": 5,
-      "failedPlatforms": 0,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "pass",
-          "latencyMs": 4421,
-          "consecutiveFailures": 0
-        },
-        "wy": {
-          "status": "pass",
-          "latencyMs": 3203,
-          "consecutiveFailures": 0
-        },
-        "kg": {
-          "status": "pass",
-          "latencyMs": 3815,
-          "consecutiveFailures": 0
+          "latencyMs": 6199,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "kw oiapi failed: ±img=<url> 歌名：起风了 (旧版)-原曲：《ヤキモチ》—高桥优 歌手：买辣椒也用券 音乐链接：<url>"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 5575,
+          "latencyMs": 2300,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 784,
+          "latencyMs": 2514,
           "consecutiveFailures": 0
         }
       }
     },
-    "6e66ff33c2": {
-      "sha256": "b985f3b8b4331859362503f526f261227a0e8139f98ee17b2dbee591eea6d73d",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 62013,
+    "1866180c27": {
+      "sha256": "32ff5f7b44c1d7d038cb548cb6fac0349befb538bdae26fb658684115e823427",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 25564,
       "passedPlatforms": 2,
       "failedPlatforms": 3,
       "untestedPlatforms": 0,
@@ -249,43 +169,129 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 14841,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "chain: all 7 failed"
-        },
-        "wy": {
-          "status": "fail",
-          "latencyMs": 20000,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 13402,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "超时"
         },
-        "kg": {
+        "wy": {
           "status": "pass",
-          "latencyMs": 4358,
+          "latencyMs": 1615,
           "consecutiveFailures": 0
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 9433,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有API均失败(128k) [url:响应中未找到有效链接 | api:响应中未找到有效链接 | resolve-url:Unexpected end of JSON input]"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 20000,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "latencyMs": 617,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有API均失败(128k) [resolve-url:不支持128k | mobi.s:响应中未找到有效链接]"
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 2643,
+          "latencyMs": 494,
+          "consecutiveFailures": 0
+        }
+      }
+    },
+    "6df0707991": {
+      "sha256": "2e519b936eb7c89902af88502a584018d682140b8529c0b7b90479e126f1c5be",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 21195,
+      "passedPlatforms": 3,
+      "failedPlatforms": 2,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "pass",
+          "latencyMs": 3101,
+          "consecutiveFailures": 0
+        },
+        "wy": {
+          "status": "pass",
+          "latencyMs": 3496,
+          "consecutiveFailures": 0
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 8001,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
+        },
+        "kw": {
+          "status": "fail",
+          "latencyMs": 2354,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "音频地址 HTTP 429"
+        },
+        "mg": {
+          "status": "pass",
+          "latencyMs": 4131,
+          "consecutiveFailures": 0
+        }
+      }
+    },
+    "6e66ff33c2": {
+      "sha256": "b985f3b8b4331859362503f526f261227a0e8139f98ee17b2dbee591eea6d73d",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 28353,
+      "passedPlatforms": 3,
+      "failedPlatforms": 2,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 14302,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "chain: all 7 failed"
+        },
+        "wy": {
+          "status": "pass",
+          "latencyMs": 3962,
+          "consecutiveFailures": 0
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 5971,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "chain: all 3 failed"
+        },
+        "kw": {
+          "status": "pass",
+          "latencyMs": 2124,
+          "consecutiveFailures": 0
+        },
+        "mg": {
+          "status": "pass",
+          "latencyMs": 1901,
           "consecutiveFailures": 0
         }
       }
     },
     "b8640b5148": {
       "sha256": "9c35f66bf39c6b66e6dc64d3df27535f329a5e146fe80921406f5db910f63e33",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 29264,
-      "passedPlatforms": 3,
-      "failedPlatforms": 2,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 32168,
+      "passedPlatforms": 2,
+      "failedPlatforms": 3,
       "untestedPlatforms": 0,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -294,41 +300,43 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 16032,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 4387,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "音频地址 HTTP 404"
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 9226,
+          "latencyMs": 6929,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 337,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 20007,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 501,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 354,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "音频地址 HTTP 400"
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 3164,
+          "latencyMs": 487,
           "consecutiveFailures": 0
         }
       }
     },
     "462966a09d": {
       "sha256": "cbe0b712611982361f0e7ff380c48ff06ca6f9e777f9293b615c0a0c19cbde73",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 16993,
-      "passedPlatforms": 4,
-      "failedPlatforms": 1,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 28104,
+      "passedPlatforms": 3,
+      "failedPlatforms": 2,
       "untestedPlatforms": 0,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -337,37 +345,39 @@
       "platforms": {
         "tx": {
           "status": "pass",
-          "latencyMs": 5754,
+          "latencyMs": 13324,
           "consecutiveFailures": 0
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 2070,
+          "latencyMs": 9029,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 3301,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 2631,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有后端均失败（共3个） 星海KG: 星海KG: 统一上游请求失败：upstream HTTP 403 白姬KG: 白姬KG: 无数据 海堂KG: 海堂KG: 无数据"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 1124,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "网络请求失败"
+          "latencyMs": 1552,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有后端均失败（共3个） 酷我主接口: 酷我主接口: This resource is not available in your region or country due to copyright protection HelloWorld KW 主API: HelloWorld KW 主API: 不支持音质 H…"
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 4623,
+          "latencyMs": 1499,
           "consecutiveFailures": 0
         }
       }
     },
     "cff8c9458c": {
       "sha256": "c70be899dd537e2865d499dc907a6344cbed3ec48dce35f172eeaf205f1f6c71",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 31296,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 16545,
       "passedPlatforms": 3,
       "failedPlatforms": 2,
       "untestedPlatforms": 0,
@@ -378,39 +388,39 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 11856,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 8735,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "QQ音乐 128k 无可用链接"
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 2485,
+          "latencyMs": 1465,
           "consecutiveFailures": 0
         },
         "kg": {
           "status": "fail",
-          "latencyMs": 7359,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 2581,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "酷狗音乐 128k 无可用链接"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 6277,
+          "latencyMs": 3087,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 3316,
+          "latencyMs": 674,
           "consecutiveFailures": 0
         }
       }
     },
     "94574283b2": {
       "sha256": "5618cfd2fadae256519e156c391223fc339fba6683b2c56ee34d64fb9b21f3a9",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 22874,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 8857,
       "passedPlatforms": 3,
       "failedPlatforms": 1,
       "untestedPlatforms": 1,
@@ -421,25 +431,25 @@
       "platforms": {
         "tx": {
           "status": "pass",
-          "latencyMs": 11431,
+          "latencyMs": 3084,
           "consecutiveFailures": 0
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 8603,
+          "latencyMs": 3232,
           "consecutiveFailures": 0
         },
         "kg": {
           "status": "pass",
-          "latencyMs": 1466,
+          "latencyMs": 1868,
           "consecutiveFailures": 0
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 1373,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "网络请求失败 (ETIMEDOUT)"
+          "latencyMs": 671,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "This resource is not available in your region or country due to copyright protection"
         },
         "mg": {
           "status": "untested"
@@ -448,10 +458,10 @@
     },
     "13cf1495ac": {
       "sha256": "5194dac38b66c2b5422b5e63773047b86fe694f094209c820b3a451d13a5d3c9",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 30899,
-      "passedPlatforms": 1,
-      "failedPlatforms": 4,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 18494,
+      "passedPlatforms": 2,
+      "failedPlatforms": 3,
       "untestedPlatforms": 0,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -459,46 +469,44 @@
       "initError": null,
       "platforms": {
         "tx": {
-          "status": "fail",
-          "latencyMs": 7001,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "status": "pass",
+          "latencyMs": 5896,
+          "consecutiveFailures": 0
         },
         "wy": {
           "status": "fail",
-          "latencyMs": 5995,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 6469,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "超时"
         },
         "kg": {
           "status": "fail",
-          "latencyMs": 7001,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "latencyMs": 2389,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有后端均失败（耗时 2389ms，已尝试音质：128k） 128k MF·Thomas 酷狗: Thomas: 换源成功，换源度0% 128k 酷狗v5签名: 酷狗v5: 需要会员/付费（无登录态仅试听） 128k 酷狗官方: 酷狗官方: 无数据 128k HYWmusic: 未配置 @hyw_key（HYW 卡密…"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 3897,
+          "latencyMs": 487,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "fail",
-          "latencyMs": 7000,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "latencyMs": 3249,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "网络请求失败"
         }
       }
     },
     "0426956ee5": {
       "sha256": "ec53e8e43c8a1c0161b10cfe56746b344559c795c709c58f9a986e4d9c772113",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 8944,
-      "passedPlatforms": 4,
-      "failedPlatforms": 1,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 11667,
+      "passedPlatforms": 3,
+      "failedPlatforms": 2,
       "untestedPlatforms": 0,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -507,78 +515,88 @@
       "platforms": {
         "tx": {
           "status": "pass",
-          "latencyMs": 2594,
+          "latencyMs": 1382,
           "consecutiveFailures": 0
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 2787,
+          "latencyMs": 951,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 1046,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 8001,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "音源返回了无效的播放地址"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 724,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 745,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "音源返回了无效的播放地址"
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 1788,
+          "latencyMs": 583,
           "consecutiveFailures": 0
         }
       }
     },
     "b37f249353": {
       "sha256": "32354bd9c539e15c96cf3c3bbeff862ea446b17097eb40730ed0a14b3f400cee",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 17820,
-      "passedPlatforms": 4,
-      "failedPlatforms": 1,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 2925,
+      "passedPlatforms": 0,
+      "failedPlatforms": 5,
       "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
+      "consecutiveFailures": 1,
+      "lastFailureDate": "2027-01-02",
       "suspectedDead": false,
       "initError": null,
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 4869,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "QQ 音乐音源部分时段不可用（上游接口收紧），会尽量维持；建议优先使用网易云 / 酷狗 / 酷我 / 咪咕｜后端失败: 统一上游请求失败：upstream HTTP 503"
+          "latencyMs": 1265,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "QQ 音乐音源部分时段不可用（上游接口收紧），会尽量维持；建议优先使用网易云 / 酷狗 / 酷我 / 咪咕｜后端失败: 后端接口状态429"
         },
         "wy": {
-          "status": "pass",
-          "latencyMs": 3598,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 1135,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "GD接口失败: GD接口状态521，未返回音频"
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 857,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 162,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "后端失败: 后端接口状态429"
         },
         "kw": {
-          "status": "pass",
-          "latencyMs": 5116,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 164,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "酷我取链失败: 后端接口状态429"
         },
         "mg": {
-          "status": "pass",
-          "latencyMs": 3373,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 193,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "后端失败: 后端接口状态429"
         }
       }
     },
     "c2d521c621": {
       "sha256": "42c54cfcee9519e5057bb08b9d56855b977d343f29c6867b1421c516e4922004",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 14484,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 6560,
       "passedPlatforms": 5,
       "failedPlatforms": 0,
       "untestedPlatforms": 0,
@@ -589,86 +607,86 @@
       "platforms": {
         "tx": {
           "status": "pass",
-          "latencyMs": 2104,
+          "latencyMs": 427,
           "consecutiveFailures": 0
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 3832,
+          "latencyMs": 1345,
           "consecutiveFailures": 0
         },
         "kg": {
           "status": "pass",
-          "latencyMs": 2163,
+          "latencyMs": 2236,
           "consecutiveFailures": 0
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 1817,
+          "latencyMs": 1435,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 4563,
+          "latencyMs": 1112,
           "consecutiveFailures": 0
         }
       }
     },
     "207d029f77": {
       "sha256": "b20e5d4edaa6f3d3598aca724e179043b40ce287605c8f22f6056061b9ddd266",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 4127,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 2844,
       "passedPlatforms": 0,
       "failedPlatforms": 5,
       "untestedPlatforms": 0,
-      "consecutiveFailures": 2,
-      "lastFailureDate": "2027-01-01",
+      "consecutiveFailures": 3,
+      "lastFailureDate": "2027-01-02",
       "suspectedDead": true,
       "initError": null,
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 1803,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 1262,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "block ip"
         },
         "wy": {
           "status": "fail",
-          "latencyMs": 272,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 193,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "block ip"
         },
         "kg": {
           "status": "fail",
-          "latencyMs": 254,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 199,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "block ip"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 270,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 191,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "block ip"
         },
         "mg": {
           "status": "fail",
-          "latencyMs": 255,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 194,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "block ip"
         }
       }
     },
     "e9bcaaefab": {
       "sha256": "575c6a9cde2db14a7ebac8e4bf1b1c04516daa598bc7a6c247796e5afe7816f4",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 11518,
-      "passedPlatforms": 4,
-      "failedPlatforms": 1,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 9339,
+      "passedPlatforms": 3,
+      "failedPlatforms": 2,
       "untestedPlatforms": 0,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -677,39 +695,41 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 8000,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 5632,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "超时"
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 697,
+          "latencyMs": 572,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 675,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 1386,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有接口均失败: 酷狗安妮: 酷狗安妮获取失败(code:400); 星海后端: 统一上游请求失败：upstream HTTP 403; 星海后端(备): 统一上游请求失败：upstream HTTP 403"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 1545,
+          "latencyMs": 1260,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 601,
+          "latencyMs": 489,
           "consecutiveFailures": 0
         }
       }
     },
     "6ae67d87b7": {
       "sha256": "a72f8a06e6aedc5ec822ed3152deb15809408849c8089f559d24984d966deab9",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 7288,
-      "passedPlatforms": 2,
-      "failedPlatforms": 2,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 2533,
+      "passedPlatforms": 1,
+      "failedPlatforms": 3,
       "untestedPlatforms": 1,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -721,124 +741,36 @@
         },
         "wy": {
           "status": "fail",
-          "latencyMs": 19,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 76,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "unknow error"
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 5972,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 690,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "酷狗接口未获取有效播放链接：酷狗接口返回异常 code:502"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 656,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "网络请求失败 (ETIMEDOUT)"
+          "latencyMs": 223,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "This resource is not available in your region or country due to copyright protection"
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 555,
+          "latencyMs": 1494,
           "consecutiveFailures": 0
         }
       }
     },
     "30d50a306b": {
       "sha256": "aed5c0cf66239f76781a68c03958bb940ba0c73b896f52c1a1b80b5c27b3a8ba",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 14983,
-      "passedPlatforms": 3,
-      "failedPlatforms": 2,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "pass",
-          "latencyMs": 1489,
-          "consecutiveFailures": 0
-        },
-        "wy": {
-          "status": "pass",
-          "latencyMs": 1056,
-          "consecutiveFailures": 0
-        },
-        "kg": {
-          "status": "fail",
-          "latencyMs": 1642,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "no valid url in upstream json"
-        },
-        "kw": {
-          "status": "pass",
-          "latencyMs": 5980,
-          "consecutiveFailures": 0
-        },
-        "mg": {
-          "status": "fail",
-          "latencyMs": 4813,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "migu direct base url unavailable"
-        }
-      }
-    },
-    "9c54ecf48f": {
-      "sha256": "5dd4752c16c17f7bab45dccf87dcd3f3c2a6e251e62bad68bde9554bfd275f79",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 10729,
-      "passedPlatforms": 1,
-      "failedPlatforms": 4,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "fail",
-          "latencyMs": 1870,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "QQ音乐接口无可用地址"
-        },
-        "wy": {
-          "status": "fail",
-          "latencyMs": 820,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "unknow error"
-        },
-        "kg": {
-          "status": "pass",
-          "latencyMs": 2013,
-          "consecutiveFailures": 0
-        },
-        "kw": {
-          "status": "fail",
-          "latencyMs": 4436,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "网络请求失败 (ETIMEDOUT)"
-        },
-        "mg": {
-          "status": "fail",
-          "latencyMs": 1553,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "专辑响应没有songItems数组"
-        }
-      }
-    },
-    "5a55ded4ba": {
-      "sha256": "1795188483995f4210fdb3c8f16d345c3f5762366c16079d4d6fee4e96f2e548",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 30913,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 10393,
       "passedPlatforms": 4,
       "failedPlatforms": 1,
       "untestedPlatforms": 0,
@@ -848,40 +780,134 @@
       "initError": null,
       "platforms": {
         "tx": {
-          "status": "fail",
-          "latencyMs": 20001,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
+          "status": "pass",
+          "latencyMs": 2163,
+          "consecutiveFailures": 0
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 1783,
+          "latencyMs": 619,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 2210,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 5899,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "upstream audio probe failed"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 2008,
+          "latencyMs": 707,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "pass",
-          "latencyMs": 4908,
+          "latencyMs": 1002,
+          "consecutiveFailures": 0
+        }
+      }
+    },
+    "9c54ecf48f": {
+      "sha256": "5dd4752c16c17f7bab45dccf87dcd3f3c2a6e251e62bad68bde9554bfd275f79",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 6375,
+      "passedPlatforms": 0,
+      "failedPlatforms": 5,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 1,
+      "lastFailureDate": "2027-01-02",
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 2205,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "QQ音乐接口无可用地址"
+        },
+        "wy": {
+          "status": "fail",
+          "latencyMs": 647,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "unknow error"
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 1308,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "酷狗接口未获取到有效播放链接"
+        },
+        "kw": {
+          "status": "fail",
+          "latencyMs": 1369,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "This resource is not available in your region or country due to copyright protection"
+        },
+        "mg": {
+          "status": "fail",
+          "latencyMs": 818,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "专辑响应没有songItems数组"
+        }
+      }
+    },
+    "5a55ded4ba": {
+      "sha256": "1795188483995f4210fdb3c8f16d345c3f5762366c16079d4d6fee4e96f2e548",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 59368,
+      "passedPlatforms": 2,
+      "failedPlatforms": 3,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 32471,
+          "consecutiveFailures": 2,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
+        },
+        "wy": {
+          "status": "pass",
+          "latencyMs": 899,
+          "consecutiveFailures": 0
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 20000,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
+        },
+        "kw": {
+          "status": "fail",
+          "latencyMs": 2450,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "网络请求失败 (UND_ERR_SOCKET)"
+        },
+        "mg": {
+          "status": "pass",
+          "latencyMs": 3546,
           "consecutiveFailures": 0
         }
       }
     },
     "f39abc16bd": {
       "sha256": "08f2fcd707ac0e03ac2d57a229535dd528a7dee5aa1909d03707a0cb01fa96e9",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 7848,
-      "passedPlatforms": 4,
-      "failedPlatforms": 0,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 4133,
+      "passedPlatforms": 3,
+      "failedPlatforms": 1,
       "untestedPlatforms": 1,
       "consecutiveFailures": 0,
       "lastFailureDate": null,
@@ -890,22 +916,24 @@
       "platforms": {
         "tx": {
           "status": "pass",
-          "latencyMs": 5667,
+          "latencyMs": 2365,
           "consecutiveFailures": 0
         },
         "wy": {
           "status": "pass",
-          "latencyMs": 473,
+          "latencyMs": 436,
           "consecutiveFailures": 0
         },
         "kg": {
-          "status": "pass",
-          "latencyMs": 699,
-          "consecutiveFailures": 0
+          "status": "fail",
+          "latencyMs": 908,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "无可用播放链接：酷狗无直链(版权限制)"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 1009,
+          "latencyMs": 423,
           "consecutiveFailures": 0
         },
         "mg": {
@@ -915,28 +943,28 @@
     },
     "1b6675db26": {
       "sha256": "4a81129240ecae3ebf6b42f28c73e2d37bbcb6fccac9a73a401d90cdd36bee5f",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 2556,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 1927,
       "passedPlatforms": 0,
       "failedPlatforms": 4,
       "untestedPlatforms": 1,
-      "consecutiveFailures": 2,
-      "lastFailureDate": "2027-01-01",
+      "consecutiveFailures": 3,
+      "lastFailureDate": "2027-01-02",
       "suspectedDead": true,
       "initError": null,
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 136,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 224,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "网络请求失败 (ENOTFOUND)"
         },
         "wy": {
           "status": "fail",
-          "latencyMs": 160,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 1,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "网络请求失败 (ENOTFOUND)"
         },
         "kg": {
@@ -944,247 +972,73 @@
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 119,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 2,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "网络请求失败 (ENOTFOUND)"
         },
         "mg": {
           "status": "fail",
-          "latencyMs": 2140,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 1698,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "咪咕找不到"
         }
       }
     },
     "7635ecad22": {
       "sha256": "86f6c05f8fef7169fd010a1da362824b5c4b7f5695f89d384fe53564f3fa88d2",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 28447,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 49485,
       "passedPlatforms": 0,
       "failedPlatforms": 5,
       "untestedPlatforms": 0,
-      "consecutiveFailures": 2,
-      "lastFailureDate": "2027-01-01",
+      "consecutiveFailures": 3,
+      "lastFailureDate": "2027-01-02",
       "suspectedDead": true,
       "initError": null,
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 3692,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "音频地址 HTTP 520"
+          "latencyMs": 10282,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "音频地址 HTTP 522"
         },
         "wy": {
           "status": "fail",
-          "latencyMs": 2218,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "音频地址 HTTP 403"
+          "latencyMs": 10255,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "音频地址 HTTP 522"
         },
         "kg": {
           "status": "fail",
-          "latencyMs": 5995,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 10417,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "音频地址 HTTP 522"
         },
         "kw": {
           "status": "fail",
-          "latencyMs": 6201,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 10958,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "音频地址 HTTP 522"
         },
         "mg": {
           "status": "fail",
-          "latencyMs": 7301,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 5857,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "音频地址 HTTP 522"
         }
       }
     },
     "b21e76e63f": {
       "sha256": "c9d1c79235414f3f484d5b62a448ed8eb40f5e82c1721a7f98279436ea49d85c",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 32926,
-      "passedPlatforms": 2,
-      "failedPlatforms": 3,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "fail",
-          "latencyMs": 3839,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "音频地址 HTTP 404"
-        },
-        "wy": {
-          "status": "pass",
-          "latencyMs": 2506,
-          "consecutiveFailures": 0
-        },
-        "kg": {
-          "status": "pass",
-          "latencyMs": 3735,
-          "consecutiveFailures": 0
-        },
-        "kw": {
-          "status": "fail",
-          "latencyMs": 2840,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "音频地址 HTTP 400"
-        },
-        "mg": {
-          "status": "fail",
-          "latencyMs": 20003,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
-        }
-      }
-    },
-    "48b5f76e5e": {
-      "sha256": "d186346cec8f813dc447bebcc4d5a29a5ad41f62c90102edb196d67cc870eaf2",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 28687,
-      "passedPlatforms": 4,
-      "failedPlatforms": 1,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "fail",
-          "latencyMs": 20000,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "超时"
-        },
-        "wy": {
-          "status": "pass",
-          "latencyMs": 4294,
-          "consecutiveFailures": 0
-        },
-        "kg": {
-          "status": "pass",
-          "latencyMs": 1818,
-          "consecutiveFailures": 0
-        },
-        "kw": {
-          "status": "pass",
-          "latencyMs": 1389,
-          "consecutiveFailures": 0
-        },
-        "mg": {
-          "status": "pass",
-          "latencyMs": 1182,
-          "consecutiveFailures": 0
-        }
-      }
-    },
-    "dc00079584": {
-      "sha256": "8e090a6a712d35f93c59cae316137461970ed1ddf45a121a80cfb68f2b075e45",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 19083,
-      "passedPlatforms": 3,
-      "failedPlatforms": 2,
-      "untestedPlatforms": 0,
-      "consecutiveFailures": 0,
-      "lastFailureDate": null,
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "fail",
-          "latencyMs": 8166,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "音频地址 HTTP 404"
-        },
-        "wy": {
-          "status": "pass",
-          "latencyMs": 2773,
-          "consecutiveFailures": 0
-        },
-        "kg": {
-          "status": "pass",
-          "latencyMs": 989,
-          "consecutiveFailures": 0
-        },
-        "kw": {
-          "status": "fail",
-          "latencyMs": 573,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "网络请求失败"
-        },
-        "mg": {
-          "status": "pass",
-          "latencyMs": 6579,
-          "consecutiveFailures": 0
-        }
-      }
-    },
-    "406186cbf6": {
-      "sha256": "d10c9c28823b5c2ce4e3fef3b25b8ff16d2d165bd0883e2b866900ef7c0dc0ee",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 8611,
-      "passedPlatforms": 0,
-      "failedPlatforms": 4,
-      "untestedPlatforms": 1,
-      "consecutiveFailures": 1,
-      "lastFailureDate": "2027-01-01",
-      "suspectedDead": false,
-      "initError": null,
-      "platforms": {
-        "tx": {
-          "status": "fail",
-          "latencyMs": 5790,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "所有音质尝试均失败"
-        },
-        "wy": {
-          "status": "fail",
-          "latencyMs": 300,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "获取失败"
-        },
-        "kg": {
-          "status": "untested"
-        },
-        "kw": {
-          "status": "fail",
-          "latencyMs": 679,
-          "consecutiveFailures": 1,
-          "lastFailureDate": "2027-01-01",
-          "error": "音频地址 HTTP 410"
-        },
-        "mg": {
-          "status": "fail",
-          "latencyMs": 1840,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "未找到咪咕音乐链接"
-        }
-      }
-    },
-    "050dabaaf6": {
-      "sha256": "49486cab064e64d5ad63723e670c44ee55eadadcc790ccf493351fbde64284d7",
-      "checkedAt": "2027-01-01T12:36:57.082Z",
-      "durationMs": 16604,
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 47409,
       "passedPlatforms": 1,
       "failedPlatforms": 4,
       "untestedPlatforms": 0,
@@ -1195,35 +1049,213 @@
       "platforms": {
         "tx": {
           "status": "fail",
-          "latencyMs": 7628,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "所有音源均失败"
+          "latencyMs": 2864,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "音频地址 HTTP 404"
         },
         "wy": {
-          "status": "fail",
-          "latencyMs": 1930,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "所有音源均失败"
+          "status": "pass",
+          "latencyMs": 2981,
+          "consecutiveFailures": 0
         },
         "kg": {
           "status": "fail",
-          "latencyMs": 1169,
+          "latencyMs": 20002,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
+        },
+        "kw": {
+          "status": "fail",
+          "latencyMs": 1558,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "音频地址 HTTP 400"
+        },
+        "mg": {
+          "status": "fail",
+          "latencyMs": 20001,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
+        }
+      }
+    },
+    "48b5f76e5e": {
+      "sha256": "d186346cec8f813dc447bebcc4d5a29a5ad41f62c90102edb196d67cc870eaf2",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 45120,
+      "passedPlatforms": 3,
+      "failedPlatforms": 2,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 20000,
           "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
-          "error": "所有音源均失败"
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
+        },
+        "wy": {
+          "status": "pass",
+          "latencyMs": 1483,
+          "consecutiveFailures": 0
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 20001,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "超时"
         },
         "kw": {
           "status": "pass",
-          "latencyMs": 1698,
+          "latencyMs": 1220,
+          "consecutiveFailures": 0
+        },
+        "mg": {
+          "status": "pass",
+          "latencyMs": 2414,
+          "consecutiveFailures": 0
+        }
+      }
+    },
+    "dc00079584": {
+      "sha256": "8e090a6a712d35f93c59cae316137461970ed1ddf45a121a80cfb68f2b075e45",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 11434,
+      "passedPlatforms": 2,
+      "failedPlatforms": 3,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 6105,
+          "consecutiveFailures": 2,
+          "lastFailureDate": "2027-01-02",
+          "error": "音频地址 HTTP 404"
+        },
+        "wy": {
+          "status": "pass",
+          "latencyMs": 1732,
+          "consecutiveFailures": 0
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 1141,
+          "consecutiveFailures": 1,
+          "lastFailureDate": "2027-01-02",
+          "error": "网络请求失败"
+        },
+        "kw": {
+          "status": "fail",
+          "latencyMs": 1013,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有后端均失败（共2个） 酷我手机版: 酷我手机版: 无数据 酷我车机版: 酷我车机版: 无数据"
+        },
+        "mg": {
+          "status": "pass",
+          "latencyMs": 1440,
+          "consecutiveFailures": 0
+        }
+      }
+    },
+    "406186cbf6": {
+      "sha256": "d10c9c28823b5c2ce4e3fef3b25b8ff16d2d165bd0883e2b866900ef7c0dc0ee",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 4954,
+      "passedPlatforms": 1,
+      "failedPlatforms": 3,
+      "untestedPlatforms": 1,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 1993,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有音质尝试均失败"
+        },
+        "wy": {
+          "status": "fail",
+          "latencyMs": 257,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "获取失败"
+        },
+        "kg": {
+          "status": "untested"
+        },
+        "kw": {
+          "status": "pass",
+          "latencyMs": 1587,
           "consecutiveFailures": 0
         },
         "mg": {
           "status": "fail",
-          "latencyMs": 4178,
-          "consecutiveFailures": 2,
-          "lastFailureDate": "2027-01-01",
+          "latencyMs": 1115,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "未找到咪咕音乐链接"
+        }
+      }
+    },
+    "050dabaaf6": {
+      "sha256": "49486cab064e64d5ad63723e670c44ee55eadadcc790ccf493351fbde64284d7",
+      "checkedAt": "2027-01-02T03:26:00.897Z",
+      "durationMs": 18701,
+      "passedPlatforms": 1,
+      "failedPlatforms": 4,
+      "untestedPlatforms": 0,
+      "consecutiveFailures": 0,
+      "lastFailureDate": null,
+      "suspectedDead": false,
+      "initError": null,
+      "platforms": {
+        "tx": {
+          "status": "fail",
+          "latencyMs": 3914,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有音源均失败"
+        },
+        "wy": {
+          "status": "fail",
+          "latencyMs": 1112,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有音源均失败"
+        },
+        "kg": {
+          "status": "fail",
+          "latencyMs": 10002,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
+          "error": "所有音源均失败"
+        },
+        "kw": {
+          "status": "pass",
+          "latencyMs": 1564,
+          "consecutiveFailures": 0
+        },
+        "mg": {
+          "status": "fail",
+          "latencyMs": 2107,
+          "consecutiveFailures": 3,
+          "lastFailureDate": "2027-01-02",
           "error": "所有音源均失败"
         }
       }
