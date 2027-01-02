@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Run every LX Music source in an isolated, browser-like VM and check whether
- * its musicUrl can actually be read for the standard 128k fixture and the five
- * high-quality tiers (three fixed tracks per platform).
+ * its musicUrl can actually be read for the standard 128k fixture and the six
+ * quality tiers (lossless flac plus five high-quality tiers, three fixed tracks per platform).
  *
  * This is deliberately dependency-free: the workflow only needs Node.js.
  */
@@ -30,7 +30,7 @@ const PLATFORM_SET = new Set(PLATFORM_IDS);
 const SOURCE_QUALITY = ["128k", "320k", "flac", "flac24bit", "hires", "atmos", "atmos_plus", "master"];
 const SOURCE_ACTION = ["musicUrl"];
 const QUALITY = "128k";
-const HIGH_QUALITIES = ["flac24bit", "hires", "atmos", "atmos_plus", "master"];
+const HIGH_QUALITIES = ["flac", "flac24bit", "hires", "atmos", "atmos_plus", "master"];
 const HIGH_TRACK_COUNT = 3;
 
 const TIMEOUTS = {

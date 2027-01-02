@@ -43,6 +43,7 @@ SCORE_SPEED_MAX = 15.0
 SCORE_SPEED_FULL_MS = 1000
 SCORE_SPEED_ZERO_MS = 10000
 HIGH_TIERS = (
+    ("flac", "无损"),
     ("flac24bit", "超高解析"),
     ("hires", "高清臻音"),
     ("atmos", "全景环绕"),
@@ -52,6 +53,16 @@ HIGH_TIERS = (
 HIGH_TRACKS_PER_PLATFORM = 3
 STANDARD_SCORE_WEIGHT = 0.3
 HIGH_SCORE_WEIGHT = 0.7
+
+_CN_DIGITS = "零一二三四五六七八九十"
+
+
+def cn_tier_count(count: int) -> str:
+    """Chinese numeral for page copy (supports 1-10 tiers)."""
+    return _CN_DIGITS[count] if 1 <= count <= 10 else str(count)
+
+
+CN_TIER_COUNT = cn_tier_count(len(HIGH_TIERS))
 
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_JS_BYTES = 32 * 1024 * 1024
@@ -480,7 +491,7 @@ def _speed_points(average) -> float:
 
 
 def compute_high_health(raw: dict):
-    """Turn one source's raw 5-tier results into the page's display/scoring view.
+    """Turn one source's raw 6-tier results into the page's display/scoring view.
 
     Each high-quality tier is scored independently: 85 points are split over
     5 platforms x 3 fixed tracks (platform weights 2/2/1/1/1), and latency of
@@ -822,10 +833,10 @@ def render_health_block(s: dict) -> str:
         high_html = (
             '<div class="highbox">'
             f'<div class="highline"><span>高阶实测分 <b>{high["score"]}</b>/100</span>'
-            f'<span>5 档 · 每档 5 平台 × {HIGH_TRACKS_PER_PLATFORM} 首固定曲</span></div>'
-            '<details class="hdetails highgroups"><summary>查看五档高阶实测明细</summary>'
+            f'<span>{len(HIGH_TIERS)} 档 · 每档 5 平台 × {HIGH_TRACKS_PER_PLATFORM} 首固定曲</span></div>'
+            f'<details class="hdetails highgroups"><summary>查看{CN_TIER_COUNT}档高阶实测明细</summary>'
             f'<ul class="htiers">{"".join(tier_items)}</ul>'
-            '<p class="highnote">每档满分 100 分，高阶分是五档平均；综合评分 = 标准实测分 ×30% + 高阶分 ×70%。'
+            f'<p class="highnote">每档满分 100 分，高阶分是{CN_TIER_COUNT}档平均；综合评分 = 标准实测分 ×30% + 高阶分 ×70%。'
             '未声明或未测的平台计入该档分母，不会因为没有该档而加分。</p>'
             '</details></div>'
         )

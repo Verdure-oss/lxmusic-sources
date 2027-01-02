@@ -201,6 +201,7 @@
   },
   "high": {
     "qualities": [
+      "flac",
       "flac24bit",
       "hires",
       "atmos",

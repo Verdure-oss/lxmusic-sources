@@ -44,7 +44,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Test five platforms (128k and five high-quality tiers)
+      - name: Test five platforms (128k and six quality tiers)
         run: node scripts/health_test.mjs --jobs health-jobs.json --state health-state.json
         env:
           HEALTH_CONCURRENCY: "12"
